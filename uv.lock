@@ -623,6 +623,7 @@ name = "veritasagent"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "openai" },
     { name = "pydantic" },
     { name = "whileai" },
 ]
@@ -636,15 +637,24 @@ providers = [
     { name = "openai" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "anthropic", marker = "extra == 'providers'", specifier = ">=0.48" },
+    { name = "openai", specifier = ">=3.42.1" },
     { name = "openai", marker = "extra == 'providers'", specifier = ">=1.65" },
     { name = "pydantic", specifier = ">=2.10,<3" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "whileai", specifier = ">=0.131" },
 ]
 provides-extras = ["providers", "dev"]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=9.2.0" }]
 
 [[package]]
 name = "whileai"
