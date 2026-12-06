@@ -67,7 +67,7 @@ export const DATASETS = [
 			description: 'Deterministic offline heuristic labels generated from graphic design, UI, UX, and web design conversations. Use this to get coverage charts immediately; treat results as a reviewable starting point, not gold truth.',
 		},
 		workLogsHeuristicMeta,
-		() => import('../../src/app/evaluation/datasets/work_logs_heuristic.jsonl?raw'),
+		() => import('virtual:veritas-dataset:work_logs_heuristic.jsonl'),
 	),
 	lazyDataset(
 		{
@@ -79,7 +79,7 @@ export const DATASETS = [
 			description: 'transformers.js zero shot labels generated locally from graphic design, UI, UX, and web design work logs. This is a silver label source; review and spot check before treating as gold truth.',
 		},
 		workLogsAiMeta,
-		() => import('../../src/app/evaluation/datasets/work_logs_ai.jsonl?raw'),
+		() => import('virtual:veritas-dataset:work_logs_ai.jsonl'),
 	),
 	lazyDataset(
 		{
@@ -91,7 +91,7 @@ export const DATASETS = [
 			description: '379 conversation logs covering graphic design, UI, UX, and web design with 2 to 4 speakers and 3 to 9 replies each. This set is unlabeled (expected checks are empty) and is meant for UI browsing and qualitative testing.',
 		},
 		workLogsMeta,
-		() => import('../../src/app/evaluation/datasets/work_logs.jsonl?raw'),
+		() => import('virtual:veritas-dataset:work_logs.jsonl'),
 	),
 	lazyDataset(
 		{
@@ -103,7 +103,7 @@ export const DATASETS = [
 			description: 'A synthetic diagnostic set across evaluation behaviors. Many examples share templates, so row count is not the same as independent coverage.',
 		},
 		heldoutDiagnosticMeta,
-		() => import('../../src/app/evaluation/datasets/heldout_diagnostic.jsonl?raw'),
+		() => import('virtual:veritas-dataset:heldout_diagnostic.jsonl'),
 	),
 	eagerDataset(
 		{

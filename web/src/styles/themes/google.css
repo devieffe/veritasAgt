@@ -76,15 +76,25 @@
 [data-theme="google"] .veritas-dataset-item:nth-child(4n + 3) .veritas-dataset-dot { background-color: rgba(249, 171, 0, 0.65); }
 [data-theme="google"] .veritas-dataset-item:nth-child(4n + 4) .veritas-dataset-dot { background-color: rgba(52, 168, 83, 0.55); }
 
-[data-theme="google"] .veritas-overview-dataset-row:nth-child(4n + 1) .veritas-bar-dataset { background-color: #1a73e8; }
-[data-theme="google"] .veritas-overview-dataset-row:nth-child(4n + 2) .veritas-bar-dataset { background-color: #ea4335; }
-[data-theme="google"] .veritas-overview-dataset-row:nth-child(4n + 3) .veritas-bar-dataset { background-color: #f9ab00; }
-[data-theme="google"] .veritas-overview-dataset-row:nth-child(4n + 4) .veritas-bar-dataset { background-color: #34a853; }
+/* Overview bars share one full-track gradient; fill width reveals a slice of it. */
+[data-theme="google"] .veritas-bar-track {
+	container-type: inline-size;
+}
 
-[data-theme="google"] .veritas-overview-coverage-row:nth-child(4n + 1) .veritas-bar-coverage { background-color: #1a73e8; }
-[data-theme="google"] .veritas-overview-coverage-row:nth-child(4n + 2) .veritas-bar-coverage { background-color: #34a853; }
-[data-theme="google"] .veritas-overview-coverage-row:nth-child(4n + 3) .veritas-bar-coverage { background-color: #ea4335; }
-[data-theme="google"] .veritas-overview-coverage-row:nth-child(4n + 4) .veritas-bar-coverage { background-color: #f9ab00; }
+[data-theme="google"] .veritas-overview-dataset-row .veritas-bar-dataset,
+[data-theme="google"] .veritas-overview-coverage-row .veritas-bar-coverage {
+	background-color: transparent;
+	background-image: linear-gradient(
+		to right,
+		#1a73e8 0%,
+		#ea4335 33.333%,
+		#f9ab00 66.666%,
+		#34a853 100%
+	);
+	background-size: 100cqw 100%;
+	background-repeat: no-repeat;
+	background-position: left center;
+}
 
 [data-theme="google"] .veritas-nav-item:nth-child(1) svg { color: #1a73e8; }
 [data-theme="google"] .veritas-nav-item:nth-child(2) svg { color: #1e8e3e; }
@@ -153,15 +163,20 @@
 [data-theme="google"][data-mode="dark"] .veritas-brand-mark line:nth-child(3) { stroke: #fdd663; }
 [data-theme="google"][data-mode="dark"] .veritas-brand-mark line:nth-child(4) { stroke: #81c995; }
 
-[data-theme="google"][data-mode="dark"] .veritas-overview-dataset-row:nth-child(4n + 1) .veritas-bar-dataset { background-color: #8ab4f8; }
-[data-theme="google"][data-mode="dark"] .veritas-overview-dataset-row:nth-child(4n + 2) .veritas-bar-dataset { background-color: #f28b82; }
-[data-theme="google"][data-mode="dark"] .veritas-overview-dataset-row:nth-child(4n + 3) .veritas-bar-dataset { background-color: #fdd663; }
-[data-theme="google"][data-mode="dark"] .veritas-overview-dataset-row:nth-child(4n + 4) .veritas-bar-dataset { background-color: #81c995; }
-
-[data-theme="google"][data-mode="dark"] .veritas-overview-coverage-row:nth-child(4n + 1) .veritas-bar-coverage { background-color: #8ab4f8; }
-[data-theme="google"][data-mode="dark"] .veritas-overview-coverage-row:nth-child(4n + 2) .veritas-bar-coverage { background-color: #81c995; }
-[data-theme="google"][data-mode="dark"] .veritas-overview-coverage-row:nth-child(4n + 3) .veritas-bar-coverage { background-color: #f28b82; }
-[data-theme="google"][data-mode="dark"] .veritas-overview-coverage-row:nth-child(4n + 4) .veritas-bar-coverage { background-color: #fdd663; }
+[data-theme="google"][data-mode="dark"] .veritas-overview-dataset-row .veritas-bar-dataset,
+[data-theme="google"][data-mode="dark"] .veritas-overview-coverage-row .veritas-bar-coverage {
+	background-color: transparent;
+	background-image: linear-gradient(
+		to right,
+		#8ab4f8 0%,
+		#f28b82 33.333%,
+		#fdd663 66.666%,
+		#81c995 100%
+	);
+	background-size: 100cqw 100%;
+	background-repeat: no-repeat;
+	background-position: left center;
+}
 
 [data-theme="google"][data-mode="dark"] .veritas-nav-item:nth-child(1) svg { color: #8ab4f8; }
 [data-theme="google"][data-mode="dark"] .veritas-nav-item:nth-child(2) svg { color: #81c995; }

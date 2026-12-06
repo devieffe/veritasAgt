@@ -1,7 +1,14 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
 import tailwindcss from '@tailwindcss/vite';
+
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(rootDir, '..');
+const datasetsDir = path.resolve(repoRoot, 'src/app/evaluation/datasets');
+const DATASET_VIRTUAL_PREFIX = 'virtual:veritas-dataset:';
 
 function jsonlMetaPlugin() {
 	return {
@@ -19,8 +26,8 @@ function jsonlMetaPlugin() {
 				if (cats.length === 0) {
 					noFindingCount += 1;
 				} else {
-					for (const id of cats) {
-						categoryCounts[id] = (categoryCounts[id] ?? 0) + 1;
+					for (const categoryId of cats) {
+						categoryCounts[categoryId] = (categoryCounts[categoryId] ?? 0) + 1;
 					}
 				}
 			}
@@ -34,9 +41,39 @@ function jsonlMetaPlugin() {
 	};
 }
 
+/**
+ * Lazy dataset raw imports as virtual modules.
+ * Avoids Vite /@fs URLs, which break when the absolute path contains "@"
+ * (this repo lives under Documents/@/...).
+ */
+function datasetLazyPlugin() {
+	return {
+		name: 'veritas-dataset-lazy',
+		resolveId(id) {
+			if (id.startsWith(DATASET_VIRTUAL_PREFIX)) return `\0${id}`;
+			return null;
+		},
+		load(id) {
+			if (!id.startsWith(`\0${DATASET_VIRTUAL_PREFIX}`)) return null;
+			const fileName = id.slice(`\0${DATASET_VIRTUAL_PREFIX}`.length);
+			if (!fileName || fileName !== path.basename(fileName) || !fileName.endsWith('.jsonl')) {
+				return null;
+			}
+			const fullPath = path.join(datasetsDir, fileName);
+			const source = fs.readFileSync(fullPath, 'utf8');
+			return `export default ${JSON.stringify(source)};`;
+		},
+	};
+}
+
 export default defineConfig(({ command }) => ({
 	base: command === 'serve' ? '/' : '/veritasAgt-ai/',
-	plugins: [jsonlMetaPlugin(), preact(), tailwindcss()],
+	plugins: [jsonlMetaPlugin(), datasetLazyPlugin(), preact(), tailwindcss()],
+	server: {
+		fs: {
+			allow: [repoRoot],
+		},
+	},
 	build: {
 		rollupOptions: {
 			output: {

@@ -284,7 +284,7 @@ function App() {
 	const requestDatasetLoad = useCallback((id) => {
 		const target = DATASETS.find((item) => item.id === id);
 		if (!target || target.loaded) return;
-		void ensureDatasetRows(id).then(() => {
+		void ensureDatasetRows(id).finally(() => {
 			setDatasetLoadVersion((version) => version + 1);
 		});
 	}, []);
@@ -383,7 +383,7 @@ function App() {
 		}
 		if (typeof document.querySelector === 'function') {
 			const metaTheme = document.querySelector('meta[name="theme-color"]');
-			const activeTheme = THEME_OPTIONS.find((item) => item.id === theme) ?? THEME_OPTIONS[3];
+			const activeTheme = THEME_OPTIONS.find((item) => item.id === theme) ?? THEME_OPTIONS[0];
 			if (metaTheme) {
 				metaTheme.setAttribute('content', colorMode === 'dark' ? activeTheme.darkBg : activeTheme.lightBg);
 			}

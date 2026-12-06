@@ -58,7 +58,7 @@ export function OverviewPage({ datasets, onOpenDataset, onOpenCheck }) {
 									className="veritas-overview-row veritas-overview-dataset-row -mx-2.5 grid w-[calc(100%+1.25rem)] grid-cols-[minmax(130px,180px)_1fr_48px] items-center gap-3 rounded-lg px-2.5 py-1.5 text-left text-[15px] hover:bg-surface"
 								>
 									<span className="truncate font-medium text-ink">{dataset.shortName}</span>
-									<div className="h-2 overflow-hidden rounded-full bg-track">
+									<div className="veritas-bar-track h-2 overflow-hidden rounded-full bg-track">
 										<div className="veritas-bar-fill veritas-bar-dataset h-full rounded-full bg-accent" style={{ width: `${width}%` }} />
 									</div>
 									<span className="text-right text-sm font-medium text-ink">{count}</span>
@@ -98,7 +98,7 @@ export function OverviewPage({ datasets, onOpenDataset, onOpenCheck }) {
 								className="veritas-overview-row veritas-overview-coverage-row -mx-2.5 grid w-[calc(100%+1.25rem)] grid-cols-[minmax(130px,180px)_1fr_48px] items-center gap-3 rounded-lg px-2.5 py-1.5 text-left text-[15px] hover:bg-surface"
 							>
 								<span className="truncate font-medium text-ink">{check.short}</span>
-								<div className="h-2 overflow-hidden rounded-full bg-track">
+								<div className="veritas-bar-track h-2 overflow-hidden rounded-full bg-track">
 									<div
 										className="veritas-bar-fill veritas-bar-coverage h-full rounded-full bg-ink"
 										style={{ width: `${check.count ? Math.max(3, (check.count / maxCoverage) * 100) : 0}%` }}

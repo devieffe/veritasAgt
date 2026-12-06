@@ -14,7 +14,7 @@ export const THEME_OPTIONS = [
 	{ id: 'cyber-beige', label: 'Edge', lightBg: '#f4ece0', darkBg: '#16110d' },
 ];
 
-export const DEFAULT_THEME = 'plum';
+export const DEFAULT_THEME = 'google';
 export const DEFAULT_COLOR_MODE = 'light';
 
 export const appPath = (route = '/') => `${import.meta.env.BASE_URL}${route.replace(/^\/+/, '')}`;

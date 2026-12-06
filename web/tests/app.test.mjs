@@ -190,7 +190,7 @@ describe('Preact App route & a11y/security smoke suite', () => {
 
 		const shell = elements.find((el) => el.attributes['data-theme']);
 		assert.ok(shell, 'Expected themed shell wrapper');
-		assert.equal(shell.attributes['data-theme'], 'plum');
+		assert.equal(shell.attributes['data-theme'], 'google');
 		assert.equal(shell.attributes['data-mode'], 'light');
 
 		const themeSelect = elements.find((el) => el.tagName === 'SELECT' && el.attributes['aria-label'] === 'Color theme');
