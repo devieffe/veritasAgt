@@ -66,22 +66,29 @@ function datasetLazyPlugin() {
 	};
 }
 
-export default defineConfig(({ command }) => ({
-	base: command === 'serve' ? '/' : '/veritasAgt-ai/',
-	plugins: [jsonlMetaPlugin(), datasetLazyPlugin(), preact(), tailwindcss()],
-	server: {
-		fs: {
-			allow: [repoRoot],
+export default defineConfig(({ command }) => {
+	// GitHub Pages serves under /veritasAgt-ai/; Vercel and local serve use /.
+	const base =
+		process.env.VITE_BASE ||
+		(process.env.VERCEL ? '/' : command === 'serve' ? '/' : '/veritasAgt-ai/');
+
+	return {
+		base,
+		plugins: [jsonlMetaPlugin(), datasetLazyPlugin(), preact(), tailwindcss()],
+		server: {
+			fs: {
+				allow: [repoRoot],
+			},
 		},
-	},
-	build: {
-		rollupOptions: {
-			output: {
-				manualChunks(id) {
-					if (id.includes('node_modules')) return 'vendor';
-					return undefined;
+		build: {
+			rollupOptions: {
+				output: {
+					manualChunks(id) {
+						if (id.includes('node_modules')) return 'vendor';
+						return undefined;
+					},
 				},
 			},
 		},
-	},
-}));
+	};
+});
