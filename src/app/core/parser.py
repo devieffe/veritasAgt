@@ -60,7 +60,7 @@ class ConversationParser:
             key = label.strip().casefold()
             # Preserve the first-seen casing as the display label.
             speakers.setdefault(key, label.strip())
-        return [Speaker(id=key, label=label) for key, label in speakers.items()]
+        return [Speaker(id=label, label=label) for label in speakers.values()]
 
     def split_sentences(self, text: str) -> list[str]:
         return split_sentences(text)
@@ -74,9 +74,13 @@ class ConversationParser:
                 continue
             key = label.strip().casefold()
             speakers_by_id.setdefault(key, label.strip())
-        speakers = [Speaker(id=key, label=label) for key, label in speakers_by_id.items()]
+        speakers = [Speaker(id=canonical, label=canonical) for canonical in speakers_by_id.values()]
         messages = [
-            Message(text=body, speaker_id=label.strip().casefold() if label else None, order=index)
+            Message(
+                text=body,
+                speaker_id=speakers_by_id[label.strip().casefold()] if label else None,
+                order=index,
+            )
             for index, (label, body) in enumerate(parts)
         ]
         return Conversation(messages=messages, speakers=speakers)

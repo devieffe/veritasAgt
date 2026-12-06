@@ -1,0 +1,107 @@
+/* Theme 5: Cyber Beige — Warm beige paper, brown/orange gamma, cyber monospace typography */
+
+[data-theme="cyber-beige"] {
+	color-scheme: light;
+	--ui-font-sans: 'JetBrains Mono', 'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
+	--ui-font-display: 'JetBrains Mono', 'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, monospace;
+	--ui-font-mono: 'JetBrains Mono', 'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, monospace;
+
+	--ui-bg: #f4ece0;
+	--ui-surface: #e9dcc7;
+	--ui-surface-hover: #dfd0b7;
+	--ui-card: #fbf6ed;
+	--ui-card-hover: #f3eadb;
+	--ui-track: #dfd1ba;
+
+	--ui-ink: #432814;
+	--ui-accent: #d95d16;
+	--ui-accent-ink: #a33f05;
+	--ui-accent-fg: #fff9f2;
+	--ui-action: #c2490c;
+	--ui-action-fg: #fff9f2;
+	--ui-selected-bar: #d95d16;
+
+	--ui-control: #e3d3bc;
+	--ui-control-hover: #d6c2a5;
+	--ui-control-active: #d95d16;
+	--ui-control-ink: #3b2211;
+	--ui-control-muted: #78553b;
+	--ui-control-active-ink: #fffaf4;
+	--ui-btn-muted: #dac6aa;
+	--ui-btn-muted-hover: #ccb391;
+	--ui-btn-muted-ink: #381e0b;
+
+	--ui-divider: rgba(67, 40, 20, 0.11);
+	--ui-ring: rgba(217, 93, 22, 0.24);
+	--ui-mark-bg: rgba(217, 93, 22, 0.18);
+	--ui-mark-ink: #381e0b;
+	--ui-backdrop: rgba(40, 22, 9, 0.28);
+	--ui-header-shadow: 0 2px 12px rgba(67, 40, 20, 0.09);
+	--ui-card-shadow: inset 0 0 0 1px rgba(67, 40, 20, 0.08);
+	--ui-card-hover-shadow: 0 10px 22px -12px rgba(194, 73, 12, 0.24), inset 0 0 0 1px rgba(217, 93, 22, 0.24);
+
+	--ui-danger: #b93815;
+	--ui-danger-bg: rgba(185, 56, 21, 0.12);
+	--ui-danger-ink: #8f280c;
+	--ui-danger-fg: #fff8f3;
+	--ui-warning-bg: rgba(217, 119, 6, 0.16);
+	--ui-warning-ink: #78350f;
+
+	--ui-selection-ink: #fffaf4;
+	--ui-selection-bg: rgba(217, 93, 22, 0.78);
+	--ui-scrollbar: rgba(67, 40, 20, 0.24);
+	--ui-scrollbar-hover: rgba(217, 93, 22, 0.52);
+	--ui-heading-tracking: -0.02em;
+	--ui-noise-opacity: 0.032;
+}
+
+/* Dark mode */
+[data-theme="cyber-beige"][data-mode="dark"] {
+	color-scheme: dark;
+	--ui-bg: #16110d;
+	--ui-surface: #211913;
+	--ui-surface-hover: #2b2018;
+	--ui-card: #291f17;
+	--ui-card-hover: #33271d;
+	--ui-track: #2e231a;
+
+	--ui-ink: #efd9bc;
+	--ui-accent: #f97316;
+	--ui-accent-ink: #fdba74;
+	--ui-accent-fg: #180c04;
+	--ui-action: #f97316;
+	--ui-action-fg: #180c04;
+	--ui-selected-bar: #f97316;
+
+	--ui-control: #2d2219;
+	--ui-control-hover: #3b2c20;
+	--ui-control-active: #f97316;
+	--ui-control-ink: #efd9bc;
+	--ui-control-muted: #b08d6c;
+	--ui-control-active-ink: #16110d;
+	--ui-btn-muted: #38291e;
+	--ui-btn-muted-hover: #473426;
+	--ui-btn-muted-ink: #f6e4cd;
+
+	--ui-divider: rgba(239, 217, 188, 0.11);
+	--ui-ring: rgba(249, 115, 22, 0.28);
+	--ui-mark-bg: rgba(249, 115, 22, 0.22);
+	--ui-mark-ink: #ffedd5;
+	--ui-backdrop: rgba(10, 7, 4, 0.62);
+	--ui-header-shadow: 0 2px 14px rgba(0, 0, 0, 0.56), inset 0 -1px 0 rgba(239, 217, 188, 0.09);
+	--ui-card-shadow: inset 0 0 0 1px rgba(239, 217, 188, 0.07);
+	--ui-card-hover-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(249, 115, 22, 0.30);
+
+	--ui-danger: #fb7149;
+	--ui-danger-bg: rgba(249, 115, 22, 0.16);
+	--ui-danger-ink: #fdb095;
+	--ui-danger-fg: #1a0803;
+	--ui-warning-bg: rgba(245, 158, 11, 0.18);
+	--ui-warning-ink: #fde68a;
+
+	--ui-selection-ink: #16110d;
+	--ui-selection-bg: #f97316;
+	--ui-scrollbar: rgba(239, 217, 188, 0.24);
+	--ui-scrollbar-hover: rgba(249, 115, 22, 0.55);
+	--ui-noise-opacity: 0.036;
+}

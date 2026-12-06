@@ -15,9 +15,14 @@ from app.core.models import (
     FindingType,
     VerificationStatus,
 )
-from app.engines._shared import explicit_time_markers, has_correction_cue
+from app.engines._shared import (
+    explicit_time_markers,
+    has_correction_cue,
+    has_opposing_terms,
+    has_subject_overlap,
+    wrap_untrusted,
+)
 from app.providers.base import LLMProvider
-from app.utils.text_processing import tokenize
 
 
 class _Pair(BaseModel):
@@ -31,12 +36,6 @@ class _Detection(BaseModel):
     contradictions: list[_Pair]
 
 
-_STOPWORDS = {
-    "a", "an", "the", "is", "are", "was", "were", "be", "been", "being", "to", "of",
-    "and", "or", "but", "in", "on", "at", "by", "for", "from", "with", "it", "this",
-    "that", "there", "i", "we", "they", "you", "he", "she", "not", "no", "never",
-}
-_OPPOSITES = (("full", "empty"), ("open", "closed"), ("on", "off"), ("present", "absent"), ("alive", "dead"))
 _NEGATION = re.compile(r"\b(?:not|never|no|cannot|can't|isn't|aren't|wasn't|weren't|doesn't|don't|didn't)\b", re.I)
 _NUMBER = re.compile(r"\b\d+(?:[.,]\d+)?\b")
 
@@ -47,11 +46,14 @@ class ContradictionDetectionEngine:
 
     def detect(self, claims: list[Claim], conversation: Conversation | None = None) -> list[Finding]:
         if self.provider is not None:
+            claims_block = "\n".join(
+                f"{c.id} | {c.speaker_id or 'unknown'} | {c.original_statement}" for c in claims
+            )
             prompt = (
                 "Compare these claims and return only genuine conflicts. Exclude corrections, clarifications, "
                 "changes of opinion, different times, different perspectives, and ambiguous wording. "
                 "Never infer dishonesty.\n"
-                + "\n".join(f"{c.id} | {c.speaker_id or 'unknown'} | {c.original_statement}" for c in claims)
+                + wrap_untrusted("claims", claims_block)
             )
             result = self.provider.analyze_structured(prompt, _Detection)
             by_id = {claim.id: claim for claim in claims}
@@ -98,24 +100,16 @@ class ContradictionDetectionEngine:
 
     @staticmethod
     def _conflict_kind(first: str, second: str) -> str | None:
-        first_tokens = [token for token in tokenize(first) if token not in _STOPWORDS and not token.isdigit()]
-        second_tokens = [token for token in tokenize(second) if token not in _STOPWORDS and not token.isdigit()]
-        if not first_tokens or not second_tokens:
-            return None
-        common = set(first_tokens) & set(second_tokens)
-        overlap = len(common) / max(1, min(len(set(first_tokens)), len(set(second_tokens))))
-        if overlap < 0.45:
+        if not has_subject_overlap(first, second):
             return None
 
         first_numbers, second_numbers = _NUMBER.findall(first), _NUMBER.findall(second)
         if first_numbers and second_numbers and first_numbers != second_numbers:
             return "The statements give different numerical values for an overlapping subject."
 
-        lowered_first, lowered_second = first.casefold(), second.casefold()
         if bool(_NEGATION.search(first)) != bool(_NEGATION.search(second)):
             return "One statement negates a proposition that the other states affirmatively."
-        if any((left in lowered_first and right in lowered_second) or (right in lowered_first and left in lowered_second)
-               for left, right in _OPPOSITES):
+        if has_opposing_terms(first, second):
             return "The statements use opposing descriptions for an overlapping subject."
         return None
 

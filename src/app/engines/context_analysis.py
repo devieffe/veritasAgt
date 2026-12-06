@@ -6,8 +6,15 @@ import re
 
 from pydantic import BaseModel, Field
 
-from app.core.models import Conversation, Finding, FindingType
-from app.engines._shared import explicit_time_markers, has_correction_cue
+from app.core.models import (
+    Conversation,
+    Evidence,
+    EvidenceSourceType,
+    Finding,
+    FindingType,
+    VerificationStatus,
+)
+from app.engines._shared import explicit_time_markers, has_correction_cue, wrap_untrusted
 from app.providers.base import LLMProvider
 from app.utils.text_processing import tokenize
 
@@ -29,6 +36,11 @@ class _Reviews(BaseModel):
 
 
 _AMBIGUOUS = re.compile(r"\b(?:it|this|that|they|them|some|many|soon|later)\b", re.I)
+_LEADING_PRONOUN = re.compile(r"^(?:it|they|this|that|these|those)\b", re.I)
+_FICTIONAL_QUOTE_ATTR = re.compile(
+    r"\bthe\s+(?:phrase|word|sentence|term)\b.{1,60}\b(?:appears|occurs)\s+in\s+(?:a\s+)?fictional\b",
+    re.I,
+)
 _STOPWORDS = {"a", "an", "the", "is", "are", "was", "were", "be", "to", "of", "and", "or", "in", "on", "at", "now"}
 
 
@@ -48,6 +60,15 @@ class ContextAnalysisEngine:
             later_times = explicit_time_markers(later.text)
             if same_topic and first_times and later_times and first_times != later_times:
                 limitations.append("Adjacent statements refer to different explicit time periods.")
+            elif (
+                not same_topic
+                and _LEADING_PRONOUN.match(later.text.strip())
+                and not has_correction_cue(later.text)
+                and not (first_times and later_times and first_times != later_times)
+            ):
+                limitations.append(
+                    "An unresolved pronoun across turns may refer to another object in omitted context."
+                )
 
         for finding in findings:
             source_messages = [
@@ -67,15 +88,17 @@ class ContextAnalysisEngine:
             retained.append(finding)
 
         if self.provider is not None and retained:
+            candidates_block = "\n".join(
+                f"{item.id}: {item.type} | {item.original_statement} | {item.related_statement or ''} | {item.explanation}"
+                for item in retained
+            )
             prompt = (
                 "Review each candidate finding against the full conversation. Keep only findings supported by "
                 "the context. Consider corrections, clarifications, temporal changes, ambiguity, and alternative "
                 "interpretations. Do not infer intent. Return an explanation and limitations for each finding.\n"
-                f"Conversation:\n{self._transcript(conversation)}\nCandidates:\n"
-                + "\n".join(
-                    f"{item.id}: {item.type} | {item.original_statement} | {item.related_statement or ''} | {item.explanation}"
-                    for item in retained
-                )
+                + wrap_untrusted("conversation", self._transcript(conversation))
+                + "\n"
+                + wrap_untrusted("candidates", candidates_block)
             )
             result = self.provider.analyze_structured(prompt, _Reviews)
             reviews = {item.finding_id: item for item in result.reviews}
@@ -92,6 +115,36 @@ class ContextAnalysisEngine:
                 finding.limitations.extend(review.limitations)
                 reviewed.append(finding)
             retained = reviewed
+
+        covered_ids = {
+            evidence.source_reference
+            for item in retained
+            for evidence in item.evidence
+            if evidence.source_reference
+        }
+        for message in conversation.messages:
+            if message.id not in covered_ids and _FICTIONAL_QUOTE_ATTR.search(message.text):
+                retained.append(
+                    Finding(
+                        type=FindingType.CONTEXT,
+                        status=VerificationStatus.NOT_APPLICABLE,
+                        severity=0,
+                        confidence=80,
+                        speaker=message.speaker_id,
+                        original_statement=message.text,
+                        explanation="The quoted phrase is explicitly attributed to a fictional context rather than a real-world claim.",
+                        evidence=[
+                            Evidence(
+                                source_type=EvidenceSourceType.CONVERSATION,
+                                source_reference=message.id,
+                                relevant_content=message.text,
+                                reliability_assessment="Transcript evidence of the explicit non-factual framing.",
+                            )
+                        ],
+                        context=message.text,
+                        limitations=["Attribution relies on the framing stated in the transcript."],
+                    )
+                )
 
         return ContextAnalysisResult(findings=retained, limitations=limitations)
 

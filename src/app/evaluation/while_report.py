@@ -32,7 +32,7 @@ from app.evaluation.evaluator import (
 
 
 AGENT_ID = "veritas-agent"
-RELEASE = "0.1.0"
+RELEASE = "0.2.0"
 MODEL = "none"
 K = 1
 RERUNS = 3
@@ -188,6 +188,13 @@ def _rows(
                 "tags": {"case_id": case.id, "behavior": BEHAVIORS[category][0] if category else "all"},
             }
         )
+        # Preserve native span-level grading for cases that carry reviewed gold annotations.
+        if category is None and result.claim_metrics is not None:
+            rows[-1]["tags"]["claim_f1"] = round(result.claim_metrics.f1, 4)
+        if category is None and result.finding_metrics is not None:
+            rows[-1]["tags"]["finding_f1"] = round(result.finding_metrics.f1, 4)
+        if category is None and result.evidence_metrics is not None:
+            rows[-1]["tags"]["evidence_f1"] = round(result.evidence_metrics.f1, 4)
     return rows
 
 
@@ -201,6 +208,26 @@ def _summarize(
         summaries[name] = _score(rows)
         rows_by_name[name] = rows
     return summaries, rows_by_name
+
+
+def _difficulty_report(cases: Sequence[EvaluationCase], evaluated: Sequence[CaseEvaluation]) -> dict[str, Any]:
+    """Report how often reviewed/held-out asks actually expose current failures."""
+    exact = [
+        _gold(case) != _predicted(item)
+        for case, item in zip(cases, evaluated, strict=True)
+    ]
+    failure_capable = sum(exact)
+    return {
+        "asks": len(cases),
+        "failure_capable": failure_capable,
+        "failure_share": failure_capable / len(cases) if cases else 0.0,
+        "easy_share": 1 - failure_capable / len(cases) if cases else 0.0,
+        "interpretation": (
+            "useful diagnostic mix" if 0 < failure_capable < len(cases)
+            else "all pass: add harder or more discriminating cases" if cases and not failure_capable
+            else "all fail: inspect labels, scope, and agent capability before comparing versions"
+        ),
+    }
 
 
 def _coverage_report() -> str:
@@ -221,6 +248,7 @@ def _print_report(
     need: dict[str, Any],
     evaluated: Sequence[CaseEvaluation],
 ) -> None:
+    difficulty = _difficulty_report(cases, evaluated)
     exact = summaries[BEHAVIORS[None][0]]
     print(f"held-out test {test}: {len(cases)} conversations, k={K}")
     print(
@@ -245,10 +273,24 @@ def _print_report(
         if _gold(case) != _predicted(item)
     ]
     print(f"exact-label failures: {len(mismatches)}")
+    print(
+        f"failure-capable asks: {difficulty['failure_capable']}/{difficulty['asks']} "
+        f"({difficulty['failure_share']:.1%}); {difficulty['interpretation']}"
+    )
     for case, item in mismatches[:20]:
         expected = ", ".join(sorted(value.value for value in case.expected_categories)) or "none"
         actual = ", ".join(sorted(value.value for value in item.predicted_categories)) or "none"
         print(f"  {case.id}: expected [{expected}], predicted [{actual}]")
+    for metric in ("claim_metrics", "finding_metrics", "evidence_metrics"):
+        scored = [getattr(item, metric) for item in evaluated if getattr(item, metric) is not None]
+        if scored:
+            tp = sum(value.true_positive for value in scored)
+            fp = sum(value.false_positive for value in scored)
+            fn = sum(value.false_negative for value in scored)
+            precision = tp / (tp + fp) if tp + fp else 0.0
+            recall = tp / (tp + fn) if tp + fn else 0.0
+            f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+            print(f"{metric}: micro P={precision:.3f} R={recall:.3f} F1={f1:.3f} across {len(scored)} annotated asks")
 
 
 def _run_note(
@@ -268,11 +310,11 @@ def _run_note(
     failure_text = ", ".join(failures[:8]) if failures else "none"
     limit = "This is a diagnostic set, not a release-quality proof."
     reproduce = "`PYTHONPATH=src uv run python -m app.evaluation.while_report --track`"
-    if len(cases) == 500:
-        limit += " The 500 synthetic cases include templated scenario families and are not 500 independent real-world conversations."
+    if len(cases) == 364:
+        limit += " The 364 synthetic cases include templated scenario families and are not 364 independent real world conversations."
         reproduce = (
             "`PYTHONPATH=src uv run python -m app.evaluation.while_report "
-            "--dataset src/app/evaluation/datasets/heldout_500.jsonl --track`"
+            "--dataset src/app/evaluation/datasets/heldout_diagnostic.jsonl --track`"
         )
     if headline["failure_capable"] < 50:
         limit += " Fewer than 50 failure-capable asks; add independently authored cases before a version comparison or training decision."
@@ -434,7 +476,7 @@ def _track(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", type=Path, default=Path(__file__).parent / "datasets" / "human_450.jsonl")
+    parser.add_argument("--dataset", type=Path, default=Path(__file__).parent / "datasets" / "work_logs.jsonl")
     parser.add_argument("--track", action="store_true", help="post one baseline run to the signed-in While account")
     args = parser.parse_args()
 
@@ -451,6 +493,7 @@ def main() -> None:
         )
         evaluated_runs.append(evaluated)
     evaluated = evaluated_runs[0]
+    print("difficulty diagnostics:", _difficulty_report(cases, evaluated))
     summaries, rows_by_name = _summarize(cases, evaluated)
     rows_by_run: dict[str, list[list[dict[str, Any]]]] = {
         name: [

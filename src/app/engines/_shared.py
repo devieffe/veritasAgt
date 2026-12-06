@@ -11,6 +11,92 @@ from app.core.models import (
     EvidenceSourceType,
     Message,
 )
+from app.utils.text_processing import tokenize
+
+
+_QUOTED_SPAN = re.compile(
+    r"(?:(?<=^)|(?<=[\s,:(]))(?:‘[^’]*’|“[^”]*”|'[^']*'(?!\w)|\"[^\"]*\"(?!\w))"
+)
+_OPPOSITE_TERM_PAIRS: tuple[tuple[str, str], ...] = (
+    ("full", "empty"),
+    ("open", "closed"),
+    ("on", "off"),
+    ("present", "absent"),
+    ("alive", "dead"),
+    ("active", "inactive"),
+    ("locked", "unlocked"),
+    ("enabled", "disabled"),
+    ("connected", "disconnected"),
+    ("online", "offline"),
+    ("valid", "invalid"),
+    ("complete", "incomplete"),
+    ("approved", "rejected"),
+    ("operational", "nonfunctional"),
+)
+_NEG_PREFIXES = ("in", "un", "dis", "non")
+_STOPWORDS = {
+    "a", "an", "the", "is", "are", "was", "were", "be", "been", "being", "to", "of",
+    "and", "or", "but", "in", "on", "at", "by", "for", "from", "with", "it", "this",
+    "that", "there", "i", "we", "they", "you", "he", "she", "not", "no", "never",
+}
+
+
+def content_tokens(text: str, *, drop_digits: bool = True) -> list[str]:
+    """Return meaningful lowercase tokens excluding common stopwords."""
+    return [
+        token
+        for token in tokenize(text)
+        if token not in _STOPWORDS and (not drop_digits or not token.isdigit())
+    ]
+
+
+def has_subject_overlap(first: str, second: str, *, min_ratio: float = 0.45) -> bool:
+    """Determine whether two statements share enough content terms to compare propositions."""
+    first_tokens = set(content_tokens(first))
+    second_tokens = set(content_tokens(second))
+    if not first_tokens or not second_tokens:
+        return False
+    common = first_tokens & second_tokens
+    return (len(common) / max(1, min(len(first_tokens), len(second_tokens)))) >= min_ratio
+
+
+_SENTENCE_SPLIT = re.compile(r"(?:(?<=[.!?。？！])|(?<=[.!?。？！][’”\"']))\s+")
+
+
+def split_verbatim_sentences(text: str) -> list[str]:
+    """Split sentences while keeping closing quotes attached and interior wording intact."""
+    return [sentence.strip() for sentence in _SENTENCE_SPLIT.split(text.strip()) if sentence.strip()]
+
+
+def strip_quoted_spans(text: str) -> str:
+    """Remove quoted spans without stripping contractions or apostrophes inside words."""
+    stripped = _QUOTED_SPAN.sub(" ", text)
+    return re.sub(r"\s+", " ", stripped).strip()
+
+
+def has_opposing_terms(first: str, second: str) -> bool:
+    """Check token-level antonym pairs and common morphological negations."""
+    first_words = set(tokenize(first))
+    second_words = set(tokenize(second))
+    if any(
+        (left in first_words and right in second_words)
+        or (right in first_words and left in second_words)
+        for left, right in _OPPOSITE_TERM_PAIRS
+    ):
+        return True
+    for word in first_words:
+        if len(word) >= 4 and any(f"{prefix}{word}" in second_words for prefix in _NEG_PREFIXES):
+            return True
+    for word in second_words:
+        if len(word) >= 4 and any(f"{prefix}{word}" in first_words for prefix in _NEG_PREFIXES):
+            return True
+    return False
+
+
+def wrap_untrusted(tag: str, content: str) -> str:
+    """Isolate conversation or claim text in an XML boundary inside prompts."""
+    safe = content.replace(f"</{tag}>", f"<\\/{tag}>")
+    return f"<{tag}>\n{safe}\n</{tag}>"
 
 
 def contexts_by_message(conversation: Conversation, radius: int = 1) -> dict[str, str]:

@@ -1,54 +1,350 @@
 @import "tailwindcss";
+@import "./styles/themes/google.css";
+@import "./styles/themes/ux.css";
+@import "./styles/themes/monochrome.css";
+@import "./styles/themes/plum.css";
+@import "./styles/themes/cyber-beige.css";
 
-:root {
-	font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-	font-synthesis: none;
-	text-rendering: optimizeLegibility;
+@theme inline {
+	--color-page: var(--ui-bg);
+	--color-surface: var(--ui-surface);
+	--color-surface-hover: var(--ui-surface-hover);
+	--color-card: var(--ui-card);
+	--color-card-hover: var(--ui-card-hover);
+	--color-track: var(--ui-track);
+
+	--color-ink: var(--ui-ink);
+	--color-accent: var(--ui-accent);
+	--color-accent-ink: var(--ui-accent-ink);
+	--color-accent-fg: var(--ui-accent-fg);
+	--color-action: var(--ui-action);
+	--color-action-fg: var(--ui-action-fg);
+
+	--color-control: var(--ui-control);
+	--color-control-hover: var(--ui-control-hover);
+	--color-control-active: var(--ui-control-active);
+	--color-control-ink: var(--ui-control-ink);
+	--color-control-muted: var(--ui-control-muted);
+	--color-control-active-ink: var(--ui-control-active-ink);
+	--color-btn-muted: var(--ui-btn-muted);
+	--color-btn-muted-hover: var(--ui-btn-muted-hover);
+	--color-btn-muted-ink: var(--ui-btn-muted-ink);
+
+	--color-divider: var(--ui-divider);
+	--color-ring-soft: var(--ui-ring);
+	--color-mark-bg: var(--ui-mark-bg);
+	--color-mark-ink: var(--ui-mark-ink);
+	--color-backdrop: var(--ui-backdrop);
+
+	--color-danger: var(--ui-danger);
+	--color-danger-bg: var(--ui-danger-bg);
+	--color-danger-ink: var(--ui-danger-ink);
+	--color-danger-fg: var(--ui-danger-fg);
+	--color-warning-bg: var(--ui-warning-bg);
+	--color-warning-ink: var(--ui-warning-ink);
+
+	--font-sans: var(--ui-font-sans);
+	--font-display: var(--ui-font-display);
+	--font-mono: var(--ui-font-mono);
+}
+
+:where(:root) {
+	--ui-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--ui-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+	--ui-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--ui-font-display: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--ui-font-mono: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
 	--ui-bg: #ffffff;
-	--ui-panel: #ffffff;
-	--ui-panel-muted: #ffffff;
-	--ui-sidebar: #ffffff;
-	--ui-text: #802da2;
-	--ui-muted: #802da2;
-	--ui-muted-2: #802da2;
-	--ui-border: #802da2;
-	--ui-border-strong: #802da2;
-	--ui-accent: #802da2;
-	--ui-accent-hover: #802da2;
-	--ui-accent-soft: #ffffff;
-	--ui-accent-contrast: #802da2;
-	--ui-scrollbar: #802da2;
+	--ui-surface: #f5f5f7;
+	--ui-surface-hover: #ededf1;
+	--ui-card: #ffffff;
+	--ui-card-hover: #fafafa;
+	--ui-track: #f5f5f7;
 
-	color: var(--ui-text);
-	background: var(--ui-bg);
+	--ui-ink: #802da2;
+	--ui-accent: #d100a8;
+	--ui-accent-ink: #9c007e;
+	--ui-accent-fg: #ffffff;
+	--ui-action: #802da2;
+	--ui-action-fg: #ffffff;
+	--ui-selected-bar: #802da2;
+
+	--ui-control: #f5f5f5;
+	--ui-control-hover: #e5e5e5;
+	--ui-control-active: #e5e5e5;
+	--ui-control-ink: #262626;
+	--ui-control-muted: #525252;
+	--ui-control-active-ink: #171717;
+	--ui-btn-muted: #e5e5e5;
+	--ui-btn-muted-hover: #dcdcdc;
+	--ui-btn-muted-ink: #171717;
+
+	--ui-divider: #f5f5f5;
+	--ui-ring: #e5e5e5;
+	--ui-mark-bg: rgba(209, 0, 168, 0.12);
+	--ui-mark-ink: #802da2;
+	--ui-backdrop: rgba(61, 22, 77, 0.22);
+	--ui-header-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+	--ui-card-shadow: none;
+	--ui-card-hover-shadow: 0 8px 18px -12px rgba(128, 45, 162, 0.18);
+
+	--ui-danger: #dc2626;
+	--ui-danger-bg: #fef2f2;
+	--ui-danger-ink: #991b1b;
+	--ui-danger-fg: #ffffff;
+	--ui-warning-bg: #fffbeb;
+	--ui-warning-ink: #78350f;
+
+	--ui-selection-ink: #5c1c77;
+	--ui-selection-bg: rgba(209, 0, 168, 0.14);
+	--ui-scrollbar: rgba(128, 45, 162, 0.25);
+	--ui-scrollbar-hover: rgba(128, 45, 162, 0.4);
+	--ui-heading-tracking: -0.015em;
+	--ui-noise-opacity: 0;
 }
 
-* {
-	box-sizing: border-box;
+@layer base {
+	:root {
+		color: var(--ui-ink);
+		background-color: var(--ui-bg);
+	}
+
+	html {
+		@apply antialiased;
+		font-family: var(--ui-font-sans);
+		font-feature-settings: var(--ui-font-features, normal);
+		font-size: 16px;
+		color: var(--ui-ink);
+		background-color: var(--ui-bg);
+		transition: background-color 260ms var(--ui-ease-out), color 260ms var(--ui-ease-out);
+	}
+
+	body {
+		font-family: var(--ui-font-sans);
+		color: var(--ui-ink);
+		background-color: var(--ui-bg);
+	}
+
+	h1, h2 {
+		font-family: var(--ui-font-display, var(--ui-font-sans));
+		letter-spacing: var(--ui-heading-tracking, -0.015em);
+	}
+
+	code, pre, .font-mono {
+		font-family: var(--ui-font-mono, var(--ui-font-sans));
+	}
+
+	select option {
+		background-color: var(--ui-card);
+		color: var(--ui-ink);
+	}
+
+	a, button, select {
+		@apply cursor-pointer;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--ui-selected-bar, var(--ui-ink));
+		outline-offset: 2px;
+	}
+
+	::selection {
+		color: var(--ui-selection-ink);
+		background: var(--ui-selection-bg);
+	}
 }
 
-body {
-	min-width: 320px;
-	min-height: 100vh;
-	margin: 0;
+.veritas-shell {
+	position: relative;
+	isolation: isolate;
+	font-family: var(--ui-font-sans);
+	font-feature-settings: var(--ui-font-features, normal);
+	font-variant-numeric: var(--ui-numeric, normal);
+	transition: background-color 280ms var(--ui-ease-out), color 260ms var(--ui-ease-out);
 }
 
-button,
-input,
-select {
-	font: inherit;
+.veritas-shell::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	pointer-events: none;
+	opacity: var(--ui-noise-opacity, 0.015);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	background-size: 160px 160px;
+	transition: opacity 280ms ease;
 }
 
-button {
-	cursor: pointer;
+.veritas-surface-card {
+	box-shadow: var(--ui-card-shadow, none);
+	transition: background-color 240ms var(--ui-ease-out), color 220ms var(--ui-ease-out), box-shadow 240ms var(--ui-ease-out), transform 220ms var(--ui-ease-out);
 }
 
-::selection {
-	color: var(--ui-text);
-	background: #ffffff;
+@media (hover: hover) {
+	.veritas-surface-card:hover {
+		box-shadow: var(--ui-card-hover-shadow, none);
+		transform: translateY(-2px);
+	}
+}
+
+.veritas-bar-fill {
+	transition: width 520ms var(--ui-ease-out), background-color 260ms var(--ui-ease-out);
+}
+
+.veritas-nav-item,
+.veritas-dataset-item,
+.veritas-overview-row {
+	transition: background-color 200ms var(--ui-ease-out), color 200ms var(--ui-ease-out), transform 180ms var(--ui-ease-out);
+}
+
+.veritas-nav-item:active,
+.veritas-dataset-item:active,
+.veritas-overview-row:active {
+	transform: scale(0.99);
+}
+
+.veritas-nav-item svg {
+	transition: color 200ms var(--ui-ease-out), transform 220ms var(--ui-ease-spring);
+}
+
+@media (hover: hover) {
+	.veritas-nav-item:hover svg {
+		transform: scale(1.07);
+	}
+}
+
+.veritas-header-scrolled {
+	box-shadow: var(--ui-header-shadow);
+}
+
+.veritas-backdrop {
+	backdrop-filter: blur(4px);
+}
+
+.veritas-page-enter {
+	animation: page-enter 0.28s var(--ui-ease-out);
+}
+
+.veritas-page-enter > * > :nth-child(2) {
+	animation: section-rise 0.3s var(--ui-ease-out) 30ms backwards;
+}
+
+.veritas-page-enter > * > :nth-child(3) {
+	animation: section-rise 0.34s var(--ui-ease-out) 65ms backwards;
+}
+
+.veritas-page-enter > * > :nth-child(4) {
+	animation: section-rise 0.36s var(--ui-ease-out) 95ms backwards;
 }
 
 .scrollbar-thin {
 	scrollbar-width: thin;
-	scrollbar-color: var(--ui-scrollbar) var(--ui-panel);
+	scrollbar-color: var(--ui-scrollbar) transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+	width: 7px;
+	height: 7px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+	background-color: var(--ui-scrollbar);
+	border-radius: 9999px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+	background-color: var(--ui-scrollbar-hover);
+}
+
+@keyframes page-enter {
+	from {
+		opacity: 0;
+		transform: translateY(8px) scale(0.995);
+		filter: blur(2px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+		filter: blur(0);
+	}
+}
+
+@keyframes section-rise {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes paper-in {
+	from {
+		opacity: 0.7;
+		transform: translateX(100%);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+@keyframes paper-out {
+	from {
+		opacity: 1;
+		transform: translateX(0);
+	}
+	to {
+		opacity: 0.7;
+		transform: translateX(100%);
+	}
+}
+
+@keyframes nav-in {
+	from {
+		transform: translateX(-100%);
+	}
+	to {
+		transform: translateX(0);
+	}
+}
+
+@keyframes nav-out {
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(-100%);
+	}
+}
+
+@keyframes page-fade {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+@keyframes backdrop-out {
+	from { opacity: 1; }
+	to { opacity: 0; }
+}
+
+@keyframes dot-pulse {
+	0%, 80%, 100% {
+		opacity: 0.2;
+	}
+	40% {
+		opacity: 0.85;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after {
+		animation-duration: 0.01ms !important;
+		animation-delay: 0ms !important;
+		transition-duration: 0.01ms !important;
+	}
 }

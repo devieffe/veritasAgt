@@ -1,0 +1,9 @@
+{
+  "name": "veritas-dataset-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Offline script dependencies for generating silver zero-shot dataset labels",
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2"
+  }
+}

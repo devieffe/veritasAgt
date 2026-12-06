@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from time import perf_counter
 
 from app.core.models import (
@@ -57,9 +58,18 @@ class AnalysisOrchestrator:
         claims = self.claim_extractor.extract_claims(parsed)
 
         findings = self.contradiction_engine.detect(claims, parsed)
-        verification_results = [
-            self.verification_engine.verify(claim, conversation=parsed) for claim in claims
-        ]
+        if len(claims) > 1 and (self.provider is not None or self.evidence_provider is not None):
+            with ThreadPoolExecutor(max_workers=min(4, len(claims))) as executor:
+                verification_results = list(
+                    executor.map(
+                        lambda claim: self.verification_engine.verify(claim, conversation=parsed),
+                        claims,
+                    )
+                )
+        else:
+            verification_results = [
+                self.verification_engine.verify(claim, conversation=parsed) for claim in claims
+            ]
         findings.extend(self._verification_findings(verification_results, parsed))
         findings.extend(self.misrepresentation_engine.detect(parsed))
         findings.extend(self.nonsense_engine.detect(parsed))

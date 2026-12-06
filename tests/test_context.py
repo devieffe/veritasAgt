@@ -65,3 +65,19 @@ def test_context_review_keeps_temporally_distinct_statements_separate() -> None:
 
     assert result.findings == []
     assert any("different explicit time periods" in item for item in result.limitations)
+
+
+def test_context_flags_cross_turn_pronoun_ambiguity_and_fictional_quotes() -> None:
+    ambiguous = ConversationParser().parse("Speaker A: The mug is empty.\nSpeaker B: It is full.")
+    ambiguous_result = ContextAnalysisEngine().analyze(ambiguous, [])
+
+    assert any("unresolved pronoun across turns" in item for item in ambiguous_result.limitations)
+
+    fictional = ConversationParser().parse(
+        "Speaker A: The phrase ‘no one’ appears in a fictional dialogue, not in a report about real events."
+    )
+    fictional_result = ContextAnalysisEngine().analyze(fictional, [])
+
+    assert len(fictional_result.findings) == 1
+    assert fictional_result.findings[0].type == FindingType.CONTEXT
+    assert fictional_result.findings[0].evidence

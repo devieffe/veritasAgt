@@ -1,0 +1,170 @@
+/* Theme 1: Google Style — Multi-color minimalism & Google-inspired typography */
+
+[data-theme="google"] {
+	color-scheme: light;
+	--ui-font-sans: 'DM Sans', 'Roboto', 'Google Sans Text', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+	--ui-font-display: 'Plus Jakarta Sans', 'DM Sans', 'Google Sans', 'Roboto', ui-sans-serif, system-ui, sans-serif;
+	--ui-font-mono: 'Roboto Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+	--ui-bg: #ffffff;
+	--ui-surface: #f0f4f9;
+	--ui-surface-hover: #e3ebf6;
+	--ui-card: #ffffff;
+	--ui-card-hover: #f7f9fc;
+	--ui-track: #e6ecf5;
+
+	--ui-ink: #1f1f1f;
+	--ui-accent: #1a73e8;
+	--ui-accent-ink: #174ea6;
+	--ui-accent-fg: #ffffff;
+	--ui-action: #1a73e8;
+	--ui-action-fg: #ffffff;
+	--ui-selected-bar: #1a73e8;
+
+	--ui-control: #eef3fb;
+	--ui-control-hover: #dde7f6;
+	--ui-control-active: #d3e3fd;
+	--ui-control-ink: #1f1f1f;
+	--ui-control-muted: #5f6368;
+	--ui-control-active-ink: #041e49;
+	--ui-btn-muted: #d3e3fd;
+	--ui-btn-muted-hover: #c2d7fa;
+	--ui-btn-muted-ink: #041e49;
+
+	--ui-divider: rgba(31, 31, 31, 0.08);
+	--ui-ring: rgba(26, 115, 232, 0.18);
+	--ui-mark-bg: rgba(251, 188, 4, 0.24);
+	--ui-mark-ink: #1f1f1f;
+	--ui-backdrop: rgba(32, 33, 36, 0.24);
+	--ui-header-shadow: 0 2px 10px rgba(60, 64, 67, 0.10);
+	--ui-card-shadow: 0 1px 2px rgba(60, 64, 67, 0.05);
+	--ui-card-hover-shadow: 0 10px 22px -12px rgba(26, 115, 232, 0.24);
+
+	--ui-danger: #d93025;
+	--ui-danger-bg: #fce8e6;
+	--ui-danger-ink: #a50e0e;
+	--ui-danger-fg: #ffffff;
+	--ui-warning-bg: #fef7e0;
+	--ui-warning-ink: #7a4b00;
+
+	--ui-selection-ink: #041e49;
+	--ui-selection-bg: rgba(26, 115, 232, 0.16);
+	--ui-scrollbar: rgba(68, 71, 70, 0.24);
+	--ui-scrollbar-hover: rgba(26, 115, 232, 0.45);
+	--ui-heading-tracking: -0.02em;
+	--ui-noise-opacity: 0.012;
+}
+
+/* Signature Google 4-color minimalist accents (CSS-only) */
+[data-theme="google"] .veritas-brand-mark {
+	background-color: #f0f4f9;
+	box-shadow: inset 0 0 0 1px rgba(60, 64, 67, 0.08);
+}
+
+[data-theme="google"] .veritas-brand-mark line:nth-child(1) { stroke: #4285f4; }
+[data-theme="google"] .veritas-brand-mark line:nth-child(2) { stroke: #ea4335; }
+[data-theme="google"] .veritas-brand-mark line:nth-child(3) { stroke: #fbbc04; }
+[data-theme="google"] .veritas-brand-mark line:nth-child(4) { stroke: #34a853; }
+
+[data-theme="google"] .veritas-dataset-item:nth-child(4n + 1) .veritas-dataset-dot[data-active="true"] { background-color: #1a73e8; }
+[data-theme="google"] .veritas-dataset-item:nth-child(4n + 2) .veritas-dataset-dot[data-active="true"] { background-color: #ea4335; }
+[data-theme="google"] .veritas-dataset-item:nth-child(4n + 3) .veritas-dataset-dot[data-active="true"] { background-color: #e37400; }
+[data-theme="google"] .veritas-dataset-item:nth-child(4n + 4) .veritas-dataset-dot[data-active="true"] { background-color: #1e8e3e; }
+
+[data-theme="google"] .veritas-dataset-item:nth-child(4n + 1) .veritas-dataset-dot { background-color: rgba(26, 115, 232, 0.50); }
+[data-theme="google"] .veritas-dataset-item:nth-child(4n + 2) .veritas-dataset-dot { background-color: rgba(234, 67, 53, 0.50); }
+[data-theme="google"] .veritas-dataset-item:nth-child(4n + 3) .veritas-dataset-dot { background-color: rgba(249, 171, 0, 0.65); }
+[data-theme="google"] .veritas-dataset-item:nth-child(4n + 4) .veritas-dataset-dot { background-color: rgba(52, 168, 83, 0.55); }
+
+[data-theme="google"] .veritas-overview-dataset-row:nth-child(4n + 1) .veritas-bar-dataset { background-color: #1a73e8; }
+[data-theme="google"] .veritas-overview-dataset-row:nth-child(4n + 2) .veritas-bar-dataset { background-color: #ea4335; }
+[data-theme="google"] .veritas-overview-dataset-row:nth-child(4n + 3) .veritas-bar-dataset { background-color: #f9ab00; }
+[data-theme="google"] .veritas-overview-dataset-row:nth-child(4n + 4) .veritas-bar-dataset { background-color: #34a853; }
+
+[data-theme="google"] .veritas-overview-coverage-row:nth-child(4n + 1) .veritas-bar-coverage { background-color: #1a73e8; }
+[data-theme="google"] .veritas-overview-coverage-row:nth-child(4n + 2) .veritas-bar-coverage { background-color: #34a853; }
+[data-theme="google"] .veritas-overview-coverage-row:nth-child(4n + 3) .veritas-bar-coverage { background-color: #ea4335; }
+[data-theme="google"] .veritas-overview-coverage-row:nth-child(4n + 4) .veritas-bar-coverage { background-color: #f9ab00; }
+
+[data-theme="google"] .veritas-nav-item:nth-child(1) svg { color: #1a73e8; }
+[data-theme="google"] .veritas-nav-item:nth-child(2) svg { color: #1e8e3e; }
+[data-theme="google"] .veritas-nav-item:nth-child(3) svg { color: #e37400; }
+[data-theme="google"] .veritas-nav-item:nth-child(4) svg { color: #1a73e8; }
+[data-theme="google"] .veritas-nav-item:nth-child(5) svg { color: #d93025; }
+
+/* Dark mode */
+[data-theme="google"][data-mode="dark"] {
+	color-scheme: dark;
+	--ui-bg: #131314;
+	--ui-surface: #1e1f20;
+	--ui-surface-hover: #282a2c;
+	--ui-card: #27292c;
+	--ui-card-hover: #303236;
+	--ui-track: #2b2d30;
+
+	--ui-ink: #e3e3e3;
+	--ui-accent: #8ab4f8;
+	--ui-accent-ink: #a8c7fa;
+	--ui-accent-fg: #062e6f;
+	--ui-action: #8ab4f8;
+	--ui-action-fg: #062e6f;
+	--ui-selected-bar: #8ab4f8;
+
+	--ui-control: #282a2c;
+	--ui-control-hover: #34373a;
+	--ui-control-active: #004a77;
+	--ui-control-ink: #e3e3e3;
+	--ui-control-muted: #9aa0a6;
+	--ui-control-active-ink: #c2e7ff;
+	--ui-btn-muted: #2d3848;
+	--ui-btn-muted-hover: #3a475b;
+	--ui-btn-muted-ink: #d2e3fc;
+
+	--ui-divider: rgba(227, 227, 227, 0.09);
+	--ui-ring: rgba(138, 180, 248, 0.22);
+	--ui-mark-bg: rgba(253, 214, 99, 0.20);
+	--ui-mark-ink: #fef3c7;
+	--ui-backdrop: rgba(0, 0, 0, 0.56);
+	--ui-header-shadow: 0 2px 14px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(227, 227, 227, 0.08);
+	--ui-card-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+	--ui-card-hover-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(138, 180, 248, 0.24);
+
+	--ui-danger: #f28b82;
+	--ui-danger-bg: rgba(242, 139, 130, 0.16);
+	--ui-danger-ink: #f6aea9;
+	--ui-danger-fg: #3c0c09;
+	--ui-warning-bg: rgba(253, 214, 99, 0.16);
+	--ui-warning-ink: #fde293;
+
+	--ui-selection-ink: #ffffff;
+	--ui-selection-bg: rgba(138, 180, 248, 0.28);
+	--ui-scrollbar: rgba(227, 227, 227, 0.20);
+	--ui-scrollbar-hover: rgba(138, 180, 248, 0.45);
+	--ui-noise-opacity: 0.020;
+}
+
+[data-theme="google"][data-mode="dark"] .veritas-brand-mark {
+	background-color: #1e1f20;
+	box-shadow: inset 0 0 0 1px rgba(227, 227, 227, 0.12);
+}
+
+[data-theme="google"][data-mode="dark"] .veritas-brand-mark line:nth-child(1) { stroke: #8ab4f8; }
+[data-theme="google"][data-mode="dark"] .veritas-brand-mark line:nth-child(2) { stroke: #f28b82; }
+[data-theme="google"][data-mode="dark"] .veritas-brand-mark line:nth-child(3) { stroke: #fdd663; }
+[data-theme="google"][data-mode="dark"] .veritas-brand-mark line:nth-child(4) { stroke: #81c995; }
+
+[data-theme="google"][data-mode="dark"] .veritas-overview-dataset-row:nth-child(4n + 1) .veritas-bar-dataset { background-color: #8ab4f8; }
+[data-theme="google"][data-mode="dark"] .veritas-overview-dataset-row:nth-child(4n + 2) .veritas-bar-dataset { background-color: #f28b82; }
+[data-theme="google"][data-mode="dark"] .veritas-overview-dataset-row:nth-child(4n + 3) .veritas-bar-dataset { background-color: #fdd663; }
+[data-theme="google"][data-mode="dark"] .veritas-overview-dataset-row:nth-child(4n + 4) .veritas-bar-dataset { background-color: #81c995; }
+
+[data-theme="google"][data-mode="dark"] .veritas-overview-coverage-row:nth-child(4n + 1) .veritas-bar-coverage { background-color: #8ab4f8; }
+[data-theme="google"][data-mode="dark"] .veritas-overview-coverage-row:nth-child(4n + 2) .veritas-bar-coverage { background-color: #81c995; }
+[data-theme="google"][data-mode="dark"] .veritas-overview-coverage-row:nth-child(4n + 3) .veritas-bar-coverage { background-color: #f28b82; }
+[data-theme="google"][data-mode="dark"] .veritas-overview-coverage-row:nth-child(4n + 4) .veritas-bar-coverage { background-color: #fdd663; }
+
+[data-theme="google"][data-mode="dark"] .veritas-nav-item:nth-child(1) svg { color: #8ab4f8; }
+[data-theme="google"][data-mode="dark"] .veritas-nav-item:nth-child(2) svg { color: #81c995; }
+[data-theme="google"][data-mode="dark"] .veritas-nav-item:nth-child(3) svg { color: #fdd663; }
+[data-theme="google"][data-mode="dark"] .veritas-nav-item:nth-child(4) svg { color: #8ab4f8; }
+[data-theme="google"][data-mode="dark"] .veritas-nav-item:nth-child(5) svg { color: #f28b82; }

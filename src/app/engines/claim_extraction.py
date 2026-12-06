@@ -7,6 +7,7 @@ import re
 from pydantic import BaseModel, Field
 
 from app.core.models import Claim, ClaimCategory, Conversation
+from app.engines._shared import split_verbatim_sentences, strip_quoted_spans, wrap_untrusted
 from app.providers.base import LLMProvider
 
 
@@ -28,13 +29,18 @@ _OPINION = re.compile(
 _HYPOTHETICAL = re.compile(r"^(?:if\b|suppose\b|imagine\b|what if\b|let us say\b)", re.IGNORECASE)
 _SPECULATIVE = re.compile(r"^(?:maybe|perhaps|probably|possibly|i guess|i suspect)\b", re.IGNORECASE)
 _CREATIVE = re.compile(
-    r"\b(?:as a joke|just kidding|in this story|in this poem|metaphorically|sarcasm|irony|fictionally)\b",
+    r"\b(?:as a joke|just kidding|in this story|in this poem|fictional dialogue|metaphorically|sarcasm|irony|fictionally)\b",
+    re.IGNORECASE,
+)
+_META_LINGUISTIC = re.compile(
+    r"\b(?:transcript|message|dialogue|passage|text|example|brief|spec|note)\s+(?:contains|includes)\s+(?:the\s+)?(?:sentence|phrase|word|line|quote)\b"
+    r"|\bthe\s+(?:phrase|word|term|sentence)\s+.{1,60}\b(?:appears|occurs)\s+in\b",
     re.IGNORECASE,
 )
 _METAPHOR = re.compile(r"\b(?:is|was) (?:a|an) (?:blanket|ocean|river|wall|storm|bridge)\b", re.IGNORECASE)
 _FACTUAL_CUES = re.compile(
     r"\b(?:is|are|was|were|has|have|had|weighs?|contains?|holds?|causes?|caused|"
-    r"increases?|decreases?|equals?|measured?|occurred|exists?|will|must|cannot|can be)\b|\d",
+    r"increases?|decreases?|equals?|measured?|occurred|exists?|passed|succeeded|reported|confirmed|will|must|cannot|can be)\b|\d",
     re.IGNORECASE,
 )
 
@@ -45,12 +51,13 @@ class ClaimExtractionEngine:
 
     def extract_claims(self, conversation: Conversation) -> list[Claim]:
         if self.provider is not None:
+            transcript = "\n".join(f"[{m.order}] {m.text}" for m in conversation.messages)
             prompt = (
                 "Extract individually testable factual assertions from this conversation. "
                 "Exclude opinions, questions, hypotheticals, jokes, metaphors, speculation, and creative language. "
                 "Return exact verbatim substrings only. message_order is zero-based. "
                 "Do not infer speaker identity or missing context.\n"
-                + "\n".join(f"[{m.order}] {m.text}" for m in conversation.messages)
+                + wrap_untrusted("conversation", transcript)
             )
             result = self.provider.analyze_structured(
                 prompt,
@@ -99,14 +106,15 @@ class ClaimExtractionEngine:
 
     def _sentences(self, text: str) -> list[str]:
         # Remove no wording: strip only the outer whitespace around each sentence.
-        return [sentence.strip() for sentence in re.split(r"(?<=[.!?。？！])\s+", text.strip()) if sentence.strip()]
+        return split_verbatim_sentences(text)
 
     def _is_factual_claim(self, text: str) -> bool:
         if text.endswith(("?", "？")):
             return False
+        unquoted = strip_quoted_spans(text)
         if _OPINION.match(text) or _HYPOTHETICAL.match(text) or _SPECULATIVE.match(text):
             return False
-        if _CREATIVE.search(text) or _METAPHOR.search(text):
+        if _CREATIVE.search(unquoted) or _META_LINGUISTIC.search(text) or _METAPHOR.search(unquoted):
             return False
         return bool(_FACTUAL_CUES.search(text))
 

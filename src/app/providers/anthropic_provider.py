@@ -15,7 +15,10 @@ class AnthropicProvider(LLMProvider):
         api_key: str | None = None,
         timeout: float = 30.0,
         max_retries: int = 2,
+        max_tokens: int = 2048,
     ) -> None:
+        if max_tokens <= 0:
+            raise ValueError("max_tokens must be positive")
         key = api_key or os.getenv("ANTHROPIC_API_KEY")
         if not key:
             raise ProviderError("Anthropic was selected but no API key is configured")
@@ -24,6 +27,7 @@ class AnthropicProvider(LLMProvider):
         except ImportError as error:
             raise ProviderError("Install the optional 'providers' extra to use Anthropic") from error
         self.model = model
+        self.max_tokens = max_tokens
         self.client = Anthropic(api_key=key, timeout=timeout, max_retries=max_retries)
 
     def generate_response(
@@ -36,7 +40,7 @@ class AnthropicProvider(LLMProvider):
         try:
             response = self.client.messages.create(
                 model=self.model,
-                max_tokens=2048,
+                max_tokens=self.max_tokens,
                 system=system_prompt or "Return valid structured JSON only.",
                 messages=[{"role": "user", "content": prompt}],
                 temperature=temperature,

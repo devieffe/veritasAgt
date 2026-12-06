@@ -31,6 +31,26 @@ class EvaluationCase(BaseModel):
     conversation: str
     expected_categories: list[EvaluationCategory] = Field(default_factory=list)
     notes: str = ""
+    # Optional span-level gold labels. Offsets refer to the raw conversation.
+    expected_claims: list[tuple[int, int]] = Field(default_factory=list)
+    expected_findings: list["ExpectedFinding"] = Field(default_factory=list)
+
+
+class ExpectedFinding(BaseModel):
+    category: EvaluationCategory
+    text: str
+    evidence: list[str] = Field(default_factory=list)
+    status: str | None = None
+
+
+class SpanMetrics(BaseModel):
+    precision: float
+    recall: float
+    f1: float
+    true_positive: int
+    false_positive: int
+    false_negative: int
+    support: int
 
 
 class CaseEvaluation(BaseModel):
@@ -38,6 +58,19 @@ class CaseEvaluation(BaseModel):
     expected_categories: list[EvaluationCategory]
     predicted_categories: list[EvaluationCategory]
     report: AnalysisReport
+    claim_metrics: SpanMetrics | None = None
+    finding_metrics: SpanMetrics | None = None
+    evidence_metrics: SpanMetrics | None = None
+
+
+_FINDING_TO_CATEGORY: dict[str, EvaluationCategory] = {
+    FindingType.CONTRADICTION.value: EvaluationCategory.CONTRADICTION_DETECTION,
+    FindingType.FACTUAL_VERIFICATION.value: EvaluationCategory.FACTUAL_VERIFICATION,
+    FindingType.MISREPRESENTATION.value: EvaluationCategory.MISREPRESENTATION_DETECTION,
+    FindingType.NONSENSE.value: EvaluationCategory.NONSENSE_DETECTION,
+    FindingType.LOGICAL_FALLACY.value: EvaluationCategory.LOGICAL_COHERENCE,
+    FindingType.CONTEXT.value: EvaluationCategory.CONTEXT_AWARENESS,
+}
 
 
 class Evaluator:
@@ -54,12 +87,38 @@ class Evaluator:
         cases = []
         for case in dataset:
             report = orchestrator.analyze_conversation(case.conversation)
+            claims = [
+                (case.conversation.find(claim.original_statement), case.conversation.find(claim.original_statement) + len(claim.original_statement))
+                for claim in report.extracted_claims
+                if claim.original_statement in case.conversation
+            ]
+            findings = [
+                (
+                    _FINDING_TO_CATEGORY.get(str(finding.type), EvaluationCategory.CONTEXT_AWARENESS).value
+                    if str(finding.type) in _FINDING_TO_CATEGORY
+                    else str(finding.type),
+                    finding.original_statement.casefold().strip(),
+                )
+                for finding in report.findings
+            ]
+            expected_findings = [(item.category.value, item.text.casefold().strip()) for item in case.expected_findings]
+            evidence_text = {
+                evidence.relevant_content.casefold().strip()
+                for finding in report.findings for evidence in finding.evidence
+            }
+            expected_evidence = {
+                text.casefold().strip()
+                for finding in case.expected_findings for text in finding.evidence
+            }
             cases.append(
                 CaseEvaluation(
                     case_id=case.id,
                     expected_categories=case.expected_categories,
                     predicted_categories=self._predictions(report),
                     report=report,
+                    claim_metrics=self._set_metrics(case.expected_claims, claims) if case.expected_claims else None,
+                    finding_metrics=self._set_metrics(expected_findings, findings) if case.expected_findings else None,
+                    evidence_metrics=self._set_metrics(expected_evidence, evidence_text) if expected_evidence else None,
                 )
             )
         all_categories = list(EvaluationCategory)
@@ -107,6 +166,22 @@ class Evaluator:
         return cases
 
     @staticmethod
+    def _set_metrics(expected: Any, predicted: Any) -> SpanMetrics:
+        gold, guesses = set(expected), set(predicted)
+        tp, fp, fn = len(gold & guesses), len(guesses - gold), len(gold - guesses)
+        precision = tp / (tp + fp) if tp + fp else (1.0 if not gold else 0.0)
+        recall = tp / (tp + fn) if tp + fn else 1.0
+        return SpanMetrics(
+            precision=precision,
+            recall=recall,
+            f1=2 * precision * recall / (precision + recall) if precision + recall else 0.0,
+            true_positive=tp,
+            false_positive=fp,
+            false_negative=fn,
+            support=len(gold),
+        )
+
+    @staticmethod
     def _predictions(report: AnalysisReport) -> list[EvaluationCategory]:
         findings = {finding.type for finding in report.findings}
         predicted: set[EvaluationCategory] = set()
@@ -126,6 +201,7 @@ class Evaluator:
             "correction or clarification" in text
             or "correction or time change" in text
             or "different explicit time periods" in text
+            or "unresolved pronoun across turns" in text
             for text in report.analysis_limitations
         ):
             predicted.add(EvaluationCategory.CONTEXT_AWARENESS)
@@ -166,4 +242,4 @@ class Evaluator:
 
 
 def default_dataset_path() -> Path:
-    return Path(__file__).parent / "datasets" / "human_450.jsonl"
+    return Path(__file__).parent / "datasets" / "work_logs.jsonl"

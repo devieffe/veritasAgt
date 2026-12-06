@@ -25,6 +25,9 @@ def build_argument_parser() -> argparse.ArgumentParser:
         choices=("none", "openai", "anthropic", "local"),
         help="Override VERITAS_PROVIDER for this run",
     )
+    parser.add_argument("--serve", action="store_true", help="Start the local HTTP API server")
+    parser.add_argument("--host", default="127.0.0.1", help="Bind host for --serve (default: 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=8787, help="Bind port for --serve (default: 8787)")
     return parser
 
 
@@ -32,19 +35,27 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging()
     args = build_argument_parser().parse_args(argv)
     try:
-        raw_text = args.file.read_text(encoding="utf-8") if args.file else _read_interactive()
-        if not raw_text.strip():
-            print("No conversation text was supplied.", file=sys.stderr)
-            return 2
         settings = Settings.from_environment()
         if args.provider:
             settings = replace(settings, provider=args.provider)
         provider = create_provider(settings)
         evidence_provider = create_evidence_provider(settings)
-        report = AnalysisOrchestrator(
+        orchestrator = AnalysisOrchestrator(
             provider=provider,
             evidence_provider=evidence_provider,
-        ).analyze_conversation(raw_text)
+        )
+        if args.serve:
+            if not (1 <= args.port <= 65535):
+                raise ValueError("--port must be between 1 and 65535")
+            from app.server import serve
+
+            serve(host=args.host, port=args.port, orchestrator=orchestrator)
+            return 0
+        raw_text = args.file.read_text(encoding="utf-8") if args.file else _read_interactive()
+        if not raw_text.strip():
+            print("No conversation text was supplied.", file=sys.stderr)
+            return 2
+        report = orchestrator.analyze_conversation(raw_text)
     except (OSError, ValueError, ProviderError) as error:
         print(str(error), file=sys.stderr)
         return 2

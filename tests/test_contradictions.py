@@ -41,3 +41,16 @@ def test_time_change_and_opinion_difference_are_not_contradictions() -> None:
 
     assert engine.detect(temporal_claims, temporal) == []
     assert engine.detect(preference_claims, preferences) == []
+
+
+def test_detects_morphological_antonym_conflict_at_same_period() -> None:
+    conversation, claims = _claims(
+        "Speaker A: The relay is active today.\nSpeaker B: The relay is inactive today."
+    )
+
+    findings = ContradictionDetectionEngine().detect(claims, conversation)
+
+    assert len(findings) == 1
+    assert findings[0].speaker == "Speaker A"
+    assert findings[0].original_statement == "The relay is active today."
+    assert findings[0].related_statement == "The relay is inactive today."

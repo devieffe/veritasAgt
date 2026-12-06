@@ -46,6 +46,8 @@ class OpenAIProvider(LLMProvider):
             )
         except Exception as error:
             raise ProviderError("OpenAI request failed; check the model, network, and credentials") from error
+        if not response.choices:
+            raise ProviderError("OpenAI returned no completion choices")
         content = response.choices[0].message.content
         if not content:
             raise ProviderError("OpenAI returned an empty response")

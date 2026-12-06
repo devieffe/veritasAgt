@@ -14,6 +14,7 @@ from app.core.models import (
     FindingType,
     VerificationStatus,
 )
+from app.engines._shared import split_verbatim_sentences, wrap_untrusted
 from app.providers.base import LLMProvider
 
 
@@ -40,7 +41,18 @@ _ABSURD_CONSEQUENCE = re.compile(
     r"disappear from the universe|turn into nothing)\b",
     re.I,
 )
-_CATEGORY_ERROR = re.compile(r"\b(?:square root of|weighs? exactly)\s+(?:monday|tuesday|a color|the color)\b", re.I)
+_ABSTRACT_TARGET = (
+    r"(?:(?:a|an|the)\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|"
+    r"january|february|march|april|june|july|august|september|october|november|december|"
+    r"color(?:\s+[a-z]+)?|melody|song|silence|noise|echo|thought|idea|dream|justice|"
+    r"happiness|sadness|anger|fear|eternity)\b"
+)
+_CATEGORY_ERROR = re.compile(
+    rf"\b(?:square root of|cube root of|logarithm of)\s+{_ABSTRACT_TARGET}"
+    rf"|\b(?:weighs?\s+(?:exactly\s+)?)\s*{_ABSTRACT_TARGET}"
+    rf"|\b{_ABSTRACT_TARGET}.{{0,40}}\b(?:weighs?\s+(?:exactly\s+)?\d|kilograms?|meters?)\b",
+    re.I,
+)
 
 
 class NonsenseDetectionEngine:
@@ -57,16 +69,15 @@ class NonsenseDetectionEngine:
                 "non sequiturs, and absurd conclusions. Do not treat an unlikely factual claim as nonsense; "
                 "classify it as an assertion requiring verification. Exclude metaphor, irony, sarcasm, humor, "
                 "wordplay, fiction, paradox, and explicit hypotheticals unless context makes a literal assertion "
-                "clear. Quote the exact sentence.\n" + transcript
+                "clear. Quote the exact sentence.\n" + wrap_untrusted("transcript", transcript)
             )
             result = self.provider.analyze_structured(prompt, _Absurdities)
             return self._from_absurdities(conversation, result.findings)
 
         findings: list[Finding] = []
         for message in conversation.messages:
-            for sentence in re.split(r"(?<=[.!?])\s+", message.text.strip()):
-                sentence = sentence.strip()
-                if not sentence or _CREATIVE.search(sentence):
+            for sentence in split_verbatim_sentences(message.text):
+                if _CREATIVE.search(sentence):
                     continue
                 if _ABSURD_CONSEQUENCE.search(sentence) and re.search(r"\b(?:if|when|because|so|therefore|causes?)\b", sentence, re.I):
                     category = "absurd_causal_conclusion"

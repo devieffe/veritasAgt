@@ -1,33 +1,21 @@
-# VeritasAgent
+# veritasAgt
 
-VeritasAgent reviews written conversations and points out where the text itself looks risky or unreliable.
+The program reviews text and points out where claims or reasoning look false. 
 
-It focuses on **what is said**, not who said it.
+## What it checks
 
-## What it looks for
+- **Factual claims**: picks out testable statements while skipping questions, opinions, and metaphors.
+- **Contradictions**: spots statements that conflict with each other, while leaving room for explicit corrections and different times.
+- **Evidence & support**: flags claims without backing as **unverified** rather than assuming they are false.
+- **Misrepresentation & framing**: highlights selective summaries and unsupported "everyone / always / never" claims.
+- **Coherence & reasoning**: catches category errors and weak "because / therefore" jumps.
 
-- **Factual claims**: statements that can be true or false (not questions or opinions).
-- **Contradictions**: two parts of the conversation that can’t both be true at the same time.
-- **Missing support**: confident statements that aren’t backed up by evidence in the conversation.
-- **Misleading framing**: selective summaries or overconfident “always/never/everyone” style claims.
-- **Nonsense / category errors**: sentences that don’t make coherent sense as written.
-- **Weak reasoning**: “because/therefore” arguments that don’t actually follow.
-- **Context mistakes**: ignoring corrections, time changes, or earlier details.
+## What is in the explorer
 
-## How to read its output
+The web explorer lets you browse the conversation datasets and test categories side by side:
 
-VeritasAgent produces structured findings that:
-
-- keep **severity** separate from **confidence**
-- include the **supporting text snippets** it relied on
-- clearly mark things as **unverified** when the conversation doesn’t contain enough evidence
-
-## Evaluation (What the UI shows)
-
-This repo includes a small web UI that lets you browse evaluation datasets:
-
-- the raw conversation
-- which checks/categories are expected for that conversation (if the dataset includes labels)
-- quick filtering and full-screen detail modals
-
-The UI is a dataset explorer; tracked While runs and charts live in the While dashboard.
+- **Overview**: collection totals, dataset size bars, and behavior coverage breakdowns.
+- **Data explorer**: searchable conversation lists, lazy-loaded large collections, speaker turns or raw view, inline heuristic cues, and pop-out detail drawers.
+- **Tests**: breakdown of all 10 evaluation checks and links to matching conversations.
+- **Add dataset**: drop or paste `.jsonl` files locally in the browser to preview them right away.
+- **Live mode**: send graphic design, UI, UX, or web design transcripts directly to a local `veritasagent --serve` endpoint to view live claims, findings, severity/confidence scores, and limitations.

@@ -18,7 +18,7 @@ def split_sentences(text: str) -> list[str]:
     text = normalize_whitespace(text)
     if not text:
         return []
-    spans = re.split(r"(?<=[.!?。？！])\s+", text)
+    spans = re.split(r"(?:(?<=[.!?。？！])|(?<=[.!?。？！][’”\"']))\s+", text)
     return [span.strip() for span in spans if span.strip()]
 
 

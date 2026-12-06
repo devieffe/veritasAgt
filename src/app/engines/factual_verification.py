@@ -14,7 +14,14 @@ from app.core.models import (
     VerificationResult,
     VerificationStatus,
 )
-from app.engines._shared import explicit_time_markers, has_correction_cue, normalized_statement
+from app.engines._shared import (
+    explicit_time_markers,
+    has_correction_cue,
+    has_opposing_terms,
+    has_subject_overlap,
+    normalized_statement,
+    wrap_untrusted,
+)
 from app.providers.base import LLMProvider
 from app.providers.evidence import EvidenceProvider
 
@@ -27,7 +34,6 @@ class _Verification(BaseModel):
     limitations: list[str] = Field(default_factory=list)
 
 
-_OPPOSITES = (("full", "empty"), ("open", "closed"), ("on", "off"), ("present", "absent"))
 _NUMBER = re.compile(r"\b\d+(?:[.,]\d+)?\b")
 _NEGATION = re.compile(r"\b(?:not|never|no|cannot|can't|isn't|aren't|wasn't|weren't|doesn't|don't|didn't)\b", re.I)
 
@@ -60,7 +66,9 @@ class FactualVerificationEngine:
                 "Assess only this factual claim against the supplied evidence. Do not invent sources. "
                 "Use UNVERIFIED when evidence is insufficient; do not use FALSE without reliable evidence. "
                 "A conflicting statement in the conversation establishes a contradiction, not intent.\n"
-                f"Claim: {claim.original_statement}\nEvidence:\n{evidence_text}"
+                + wrap_untrusted("claim", claim.original_statement)
+                + "\n"
+                + wrap_untrusted("evidence", evidence_text)
             )
             result = self.provider.analyze_structured(prompt, _Verification)
             if result.status in {VerificationStatus.FALSE, VerificationStatus.VERIFIED} and not result.evidence:
@@ -150,15 +158,11 @@ class FactualVerificationEngine:
 
     @staticmethod
     def _explicit_conflict(claim: str, evidence: str) -> bool:
-        claim_tokens = set(normalized_statement(claim).split())
-        evidence_tokens = set(normalized_statement(evidence).split())
-        shared = claim_tokens & evidence_tokens
-        if len(shared) < 2:
+        if not has_subject_overlap(claim, evidence):
             return False
         claim_numbers, evidence_numbers = _NUMBER.findall(claim), _NUMBER.findall(evidence)
         if claim_numbers and evidence_numbers and claim_numbers != evidence_numbers:
             return True
         if bool(_NEGATION.search(claim)) != bool(_NEGATION.search(evidence)):
             return True
-        first, second = claim.casefold(), evidence.casefold()
-        return any((a in first and b in second) or (b in first and a in second) for a, b in _OPPOSITES)
+        return has_opposing_terms(claim, evidence)

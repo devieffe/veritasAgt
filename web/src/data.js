@@ -1,66 +1,184 @@
-import heldout500 from '../../src/app/evaluation/datasets/heldout_500.jsonl?raw';
+import adversarialHeldout from '../../src/app/evaluation/datasets/adversarial_heldout.jsonl?raw';
 import heldout from '../../src/app/evaluation/datasets/heldout.jsonl?raw';
+import heldoutDiagnosticMeta from '../../src/app/evaluation/datasets/heldout_diagnostic.jsonl?meta';
 import representative from '../../src/app/evaluation/datasets/representative.jsonl?raw';
-import human450 from '../../src/app/evaluation/datasets/human_450.jsonl?raw';
-import human450Heuristic from '../../src/app/evaluation/datasets/human_450_heuristic.jsonl?raw';
-import human450Ai from '../../src/app/evaluation/datasets/human_450_ai.jsonl?raw';
+import reviewedBoundary from '../../src/app/evaluation/datasets/reviewed_boundary.jsonl?raw';
+import workLogsAiMeta from '../../src/app/evaluation/datasets/work_logs_ai.jsonl?meta';
+import workLogsHeuristicMeta from '../../src/app/evaluation/datasets/work_logs_heuristic.jsonl?meta';
+import workLogsMeta from '../../src/app/evaluation/datasets/work_logs.jsonl?meta';
 
 const parseJsonl = (source) => {
 	const trimmed = source.trim();
 	if (!trimmed) return [];
-	return trimmed.split('\n').filter(Boolean).map((line) => JSON.parse(line));
+	return trimmed.split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line));
+};
+
+const summarizeRows = (rows) => {
+	const categoryCounts = {};
+	let empty = 0;
+	for (const row of rows) {
+		const cats = Array.isArray(row.expected_categories) ? row.expected_categories : [];
+		if (cats.length === 0) empty += 1;
+		else {
+			for (const id of cats) {
+				categoryCounts[id] = (categoryCounts[id] ?? 0) + 1;
+			}
+		}
+	}
+	return { rowCount: rows.length, noFindingCount: empty, categoryCounts };
+};
+
+const eagerDataset = (spec, raw) => {
+	const rows = parseJsonl(raw);
+	return {
+		...spec,
+		loaded: true,
+		rows,
+		...summarizeRows(rows),
+	};
+};
+
+const lazyDataset = (spec, meta, importer) => ({
+	...spec,
+	loaded: false,
+	rows: [],
+	rowCount: meta.rowCount,
+	noFindingCount: meta.noFindingCount,
+	categoryCounts: meta.categoryCounts,
+	importer,
+});
+
+export const DATASET_KINDS = {
+	reference: 'Reference',
+	synthetic: 'Synthetic',
+	silver: 'Silver labels',
+	unlabeled: 'Unlabeled',
+	imported: 'Imported',
 };
 
 export const DATASETS = [
-	{
-		id: 'human-450-heuristic',
-		name: 'Human chat (heuristic-labeled)',
-		shortName: 'Human 450 (auto)',
-		file: 'human_450_heuristic.jsonl',
-		description: 'Deterministic offline heuristic labels generated from the same raw chats. Use this to get coverage charts immediately; treat results as a reviewable starting point, not gold truth.',
-		rows: parseJsonl(human450Heuristic),
-	},
-	{
-		id: 'human-450-ai',
-		name: 'Human chat (AI-labeled)',
-		shortName: 'Human 450 (AI)',
-		file: 'human_450_ai.jsonl',
-		description: 'transformers.js zero-shot labels generated locally. This is a silver label source; review and spot-check before treating as gold truth.',
-		rows: parseJsonl(human450Ai),
-	},
-	{
-		id: 'human-450',
-		name: 'Human chat (unlabeled)',
-		shortName: 'Human 450',
-		file: 'human_450.jsonl',
-		description: '450 human-like chat examples with 1–4 users and 1–20 replies each. This set is unlabeled (expected checks are empty) and is meant for UI browsing and qualitative testing.',
-		rows: parseJsonl(human450),
-	},
-	{
-		id: 'heldout-500',
-		name: 'Held-out diagnostic',
-		shortName: 'Held-out 500',
-		file: 'heldout_500.jsonl',
-		description: 'A larger synthetic diagnostic set. Many examples share templates, so row count is not the same as independent real-world coverage.',
-		rows: parseJsonl(heldout500),
-	},
-	{
-		id: 'heldout',
-		name: 'Frozen holdout',
-		shortName: 'Frozen 33',
-		file: 'heldout.jsonl',
-		description: 'A content-hashed holdout for keeping asks fixed across future comparisons.',
-		rows: parseJsonl(heldout),
-	},
-	{
-		id: 'representative',
-		name: 'Representative',
-		shortName: 'Representative',
-		file: 'representative.jsonl',
-		description: 'A compact set of examples spanning common findings and neutral controls.',
-		rows: parseJsonl(representative),
-	},
+	lazyDataset(
+		{
+			id: 'work-logs-heuristic',
+			name: 'Auto work logs',
+			shortName: 'Work logs (auto)',
+			file: 'work_logs_heuristic.jsonl',
+			kind: 'silver',
+			description: 'Deterministic offline heuristic labels generated from graphic design, UI, UX, and web design conversations. Use this to get coverage charts immediately; treat results as a reviewable starting point, not gold truth.',
+		},
+		workLogsHeuristicMeta,
+		() => import('../../src/app/evaluation/datasets/work_logs_heuristic.jsonl?raw'),
+	),
+	lazyDataset(
+		{
+			id: 'work-logs-ai',
+			name: 'AI work logs',
+			shortName: 'Work logs (AI)',
+			file: 'work_logs_ai.jsonl',
+			kind: 'silver',
+			description: 'transformers.js zero shot labels generated locally from graphic design, UI, UX, and web design work logs. This is a silver label source; review and spot check before treating as gold truth.',
+		},
+		workLogsAiMeta,
+		() => import('../../src/app/evaluation/datasets/work_logs_ai.jsonl?raw'),
+	),
+	lazyDataset(
+		{
+			id: 'work-logs',
+			name: 'Work logs',
+			shortName: 'Work logs 379',
+			file: 'work_logs.jsonl',
+			kind: 'unlabeled',
+			description: '379 conversation logs covering graphic design, UI, UX, and web design with 2 to 4 speakers and 3 to 9 replies each. This set is unlabeled (expected checks are empty) and is meant for UI browsing and qualitative testing.',
+		},
+		workLogsMeta,
+		() => import('../../src/app/evaluation/datasets/work_logs.jsonl?raw'),
+	),
+	lazyDataset(
+		{
+			id: 'heldout-diagnostic',
+			name: 'Diagnostic set',
+			shortName: 'Diagnostic 364',
+			file: 'heldout_diagnostic.jsonl',
+			kind: 'synthetic',
+			description: 'A synthetic diagnostic set across evaluation behaviors. Many examples share templates, so row count is not the same as independent coverage.',
+		},
+		heldoutDiagnosticMeta,
+		() => import('../../src/app/evaluation/datasets/heldout_diagnostic.jsonl?raw'),
+	),
+	eagerDataset(
+		{
+			id: 'adversarial-heldout',
+			name: 'Adversarial set',
+			shortName: 'Adversarial 63',
+			file: 'adversarial_heldout.jsonl',
+			kind: 'reference',
+			description: 'Non-saturated hard cases spanning paraphrase conflicts, coreference ambiguity, implicit cherry-picking, formal fallacies, sarcasm, and multilingual design critiques.',
+		},
+		adversarialHeldout,
+	),
+	eagerDataset(
+		{
+			id: 'heldout',
+			name: 'Fixed holdout',
+			shortName: 'Fixed 33',
+			file: 'heldout.jsonl',
+			kind: 'reference',
+			description: 'A content-hashed holdout for keeping asks fixed across future comparisons.',
+		},
+		heldout,
+	),
+	eagerDataset(
+		{
+			id: 'reviewed-boundary',
+			name: 'Boundary probes',
+			shortName: 'Boundary 12',
+			file: 'reviewed_boundary.jsonl',
+			kind: 'reference',
+			description: 'Paired boundary probes with span-level claim annotations covering corrections, time changes, quotes, metaphor vs category error, and inference.',
+		},
+		reviewedBoundary,
+	),
+	eagerDataset(
+		{
+			id: 'representative',
+			name: 'Representative',
+			shortName: 'Representative',
+			file: 'representative.jsonl',
+			kind: 'reference',
+			description: 'A compact set of examples spanning common findings and neutral controls.',
+		},
+		representative,
+	),
 ];
+
+const inflightLoads = new Map();
+
+export async function ensureDatasetRows(datasetId) {
+	const dataset = DATASETS.find((item) => item.id === datasetId);
+	if (!dataset) return [];
+	if (dataset.loaded) return dataset.rows;
+	if (!inflightLoads.has(datasetId)) {
+		const promise = dataset
+			.importer()
+			.then((mod) => {
+				const parsed = parseJsonl(mod.default ?? mod);
+				dataset.rows = parsed;
+				Object.assign(dataset, summarizeRows(parsed));
+				dataset.loaded = true;
+				return parsed;
+			})
+			.finally(() => {
+				inflightLoads.delete(datasetId);
+			});
+		inflightLoads.set(datasetId, promise);
+	}
+	return inflightLoads.get(datasetId);
+}
+
+export async function loadAllDatasets() {
+	await Promise.all(DATASETS.map((dataset) => ensureDatasetRows(dataset.id)));
+	return DATASETS;
+}
 
 export const CHECKS = [
 	{
@@ -155,6 +273,30 @@ export const ANALYSIS_STAGES = [
 	'Context analysis',
 ];
 
-export function categoryCount(rows, categoryId) {
-	return rows.filter((row) => row.expected_categories.includes(categoryId)).length;
+export function datasetRowCount(dataset) {
+	if (!dataset) return 0;
+	if (dataset.loaded === false && typeof dataset.rowCount === 'number') return dataset.rowCount;
+	return dataset.rows?.length ?? 0;
+}
+
+export function categoryCount(rowsOrDataset, categoryId) {
+	if (Array.isArray(rowsOrDataset)) {
+		return rowsOrDataset.filter((row) => row.expected_categories.includes(categoryId)).length;
+	}
+	if (!rowsOrDataset) return 0;
+	if (rowsOrDataset.loaded === false && rowsOrDataset.categoryCounts) {
+		return rowsOrDataset.categoryCounts[categoryId] ?? 0;
+	}
+	return (rowsOrDataset.rows ?? []).filter((row) => row.expected_categories.includes(categoryId)).length;
+}
+
+export function noFindingCount(rowsOrDataset) {
+	if (Array.isArray(rowsOrDataset)) {
+		return rowsOrDataset.filter((row) => row.expected_categories.length === 0).length;
+	}
+	if (!rowsOrDataset) return 0;
+	if (rowsOrDataset.loaded === false && typeof rowsOrDataset.noFindingCount === 'number') {
+		return rowsOrDataset.noFindingCount;
+	}
+	return (rowsOrDataset.rows ?? []).filter((row) => row.expected_categories.length === 0).length;
 }

@@ -1,7 +1,4 @@
-"""Build a heuristic-labeled variant of the human_450 dataset.
-
-This keeps the original dataset unchanged and writes a new JSONL next to it.
-"""
+"""Build a heuristic-labeled variant of the work_logs dataset."""
 
 from __future__ import annotations
 
@@ -13,8 +10,9 @@ from app.evaluation.heuristic_labeler import label_conversation
 
 
 HERE = Path(__file__).resolve().parent
-SOURCE = HERE / "human_450.jsonl"
-TARGET = HERE / "human_450_heuristic.jsonl"
+SOURCE = HERE / "work_logs.jsonl"
+TARGET = HERE / "work_logs_heuristic.jsonl"
+DEFAULT_LIMIT = 284
 
 
 def main() -> None:
@@ -27,18 +25,20 @@ def main() -> None:
         except ValueError as error:
             raise ValueError(f"Invalid evaluation case on line {line_number} of {SOURCE}") from error
 
+    subset = cases[:DEFAULT_LIMIT]
     with TARGET.open("w", encoding="utf-8") as handle:
-        for case in cases:
+        for case in subset:
             expected = label_conversation(case.conversation)
+            notes = (case.notes or "").replace("(unlabeled)", "(heuristic labeled)")
             payload = {
                 "id": case.id,
                 "conversation": case.conversation,
                 "expected_categories": [item.value for item in expected],
-                "notes": case.notes,
+                "notes": notes,
             }
             handle.write(json.dumps(payload, ensure_ascii=False) + "\n")
+    print(f"wrote {len(subset)} heuristic-labeled rows to {TARGET}")
 
 
 if __name__ == "__main__":
     main()
-

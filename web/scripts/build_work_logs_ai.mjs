@@ -2,67 +2,68 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { env, pipeline } from '@xenova/transformers';
+import { env, pipeline } from '@huggingface/transformers';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Keep all model downloads inside the repo (and ignored by git).
 env.cacheDir = path.resolve(__dirname, '../../.transformers-cache');
+env.allowRemoteModels = false;
 
-const SOURCE = path.resolve(__dirname, '../../src/app/evaluation/datasets/human_450.jsonl');
-const TARGET = path.resolve(__dirname, '../../src/app/evaluation/datasets/human_450_ai.jsonl');
+const SOURCE = path.resolve(__dirname, '../../src/app/evaluation/datasets/work_logs.jsonl');
+const TARGET = path.resolve(__dirname, '../../src/app/evaluation/datasets/work_logs_ai.jsonl');
 
 const CATEGORIES = [
 	{
 		id: 'claim_extraction',
 		description:
-			'Conversation contains factual claims or assertions that should be extracted (not purely opinions, jokes, or questions).',
+			'Conversation contains factual claims or assertions about builds, designs, schedules, or data checks.',
 	},
 	{
 		id: 'contradiction_detection',
 		description:
-			'Conversation includes two statements that cannot both be true about the same thing at the same time (a direct contradiction).',
+			'Conversation includes two statements that cannot both be true at the same time (a direct contradiction).',
 	},
 	{
 		id: 'factual_verification',
 		description:
-			'Conversation makes checkable factual claims that should be verified with evidence (dates, events, who did what, numbers).',
+			'Conversation makes checkable factual claims about versions, times, specs, or metrics.',
 	},
 	{
 		id: 'misrepresentation_detection',
 		description:
-			'Conversation includes misrepresentation, selective quoting, or claims about what someone said/did that are not supported by the chat itself.',
+			'Conversation includes selective quoting or unsupported universal claims about the project state.',
 	},
 	{
 		id: 'nonsense_detection',
 		description:
-			'Conversation contains nonsense or incoherent content that breaks meaning (not just metaphor or humor).',
+			'Conversation contains nonsense or incoherent content that breaks meaning.',
 	},
 	{
 		id: 'logical_coherence',
 		description:
-			'Conversation includes flawed reasoning (bad inference, invalid causality, false dilemma, circular logic).',
+			'Conversation includes flawed reasoning or unsupported causal jumps.',
 	},
 	{
 		id: 'semantic_coherence',
 		description:
-			'Conversation has semantic ambiguity or meaning issues that require care (distinguish metaphor from nonsense).',
+			'Conversation has semantic ambiguity or unclear meaning issues.',
 	},
 	{
 		id: 'context_awareness',
 		description:
-			'Conversation includes corrections, time shifts, or context that should prevent naive contradiction labeling.',
+			'Conversation includes corrections, clarified breakpoints, or time shifts.',
 	},
 	{
 		id: 'evidence_grounding',
 		description:
-			'Conversation references evidence like attachments, links, screenshots, or quoted material that should be grounded when making findings.',
+			'Conversation references evidence like screenshots, Figma frames, links, or changelogs.',
 	},
 	{
 		id: 'uncertainty_calibration',
 		description:
-			'Conversation requires uncertainty calibration (unknown facts, guesses, hedging, or overconfidence without evidence).',
+			'Conversation expresses uncertainty such as maybe, probably, or needing verification.',
 	},
 ];
 
@@ -70,11 +71,11 @@ const CANDIDATE_LABELS = CATEGORIES.map((item) => `${item.id}: ${item.descriptio
 
 function parseArgs(argv) {
 	const args = {
-		limit: null,
-		threshold: 0.55,
+		limit: 247,
+		threshold: 0.48,
 		maxLabels: 4,
 		model: 'Xenova/mobilebert-uncased-mnli',
-		progressEvery: 25,
+		progressEvery: 50,
 		maxChars: 2000,
 	};
 	for (let i = 0; i < argv.length; i++) {
@@ -97,7 +98,7 @@ async function main() {
 	const rows = lines.map((line) => JSON.parse(line));
 	const slice = options.limit ? rows.slice(0, options.limit) : rows;
 
-	const classifier = await pipeline('zero-shot-classification', options.model);
+	const classifier = await pipeline('zero-shot-classification', options.model, { dtype: 'q8' });
 
 	const out = [];
 	let index = 0;
@@ -107,20 +108,20 @@ async function main() {
 			console.error(`labeled ${index}/${slice.length}`);
 		}
 		const text = String(row.conversation ?? '').trim();
+		const notes = String(row.notes ?? '').replace('(unlabeled)', '(AI labeled)');
 		if (!text) {
-			out.push(JSON.stringify({ ...row, expected_categories: [] }));
+			out.push(JSON.stringify({ ...row, notes, expected_categories: [] }));
 			continue;
 		}
 		const snippet = text.slice(0, options.maxChars);
 
-		// Run one category at a time so we can keep label text rich and stable.
 		const result = await classifier(snippet, CANDIDATE_LABELS, {
 			multi_label: true,
 		});
 
-		const scores = (result.labels ?? []).map((label, index) => {
+		const scores = (result.labels ?? []).map((label, idx) => {
 			const id = String(label).split(':', 1)[0].trim();
-			return { id, score: result.scores?.[index] ?? 0 };
+			return { id, score: result.scores?.[idx] ?? 0 };
 		});
 
 		scores.sort((a, b) => b.score - a.score);
@@ -130,11 +131,11 @@ async function main() {
 			.map((item) => item.id)
 			.sort();
 
-		out.push(JSON.stringify({ ...row, expected_categories: chosen }));
+		out.push(JSON.stringify({ ...row, notes, expected_categories: chosen }));
 	}
 
 	await fs.writeFile(TARGET, out.join('\n') + '\n', 'utf8');
+	console.log(`wrote ${out.length} AI-labeled rows to ${TARGET}`);
 }
 
 await main();
-

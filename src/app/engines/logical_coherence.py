@@ -14,6 +14,7 @@ from app.core.models import (
     FindingType,
     VerificationStatus,
 )
+from app.engines._shared import split_verbatim_sentences, wrap_untrusted
 from app.providers.base import LLMProvider
 
 
@@ -42,17 +43,14 @@ class LogicalCoherenceEngine:
                 "unsupported causal assumptions, non sequiturs, invalid conclusions, and false dilemmas. "
                 "Explain the missing premise or invalid inference; do not return a fallacy label alone. "
                 "Do not repeat a finding that is only a factual disagreement or an absurdity. Quote exact text.\n"
-                + transcript
+                + wrap_untrusted("transcript", transcript)
             )
             result = self.provider.analyze_structured(prompt, _Fallacies)
             return self._from_fallacies(conversation, result.findings)
 
         findings: list[Finding] = []
         for message in conversation.messages:
-            for sentence in re.split(r"(?<=[.!?])\s+", message.text.strip()):
-                sentence = sentence.strip()
-                if not sentence:
-                    continue
+            for sentence in split_verbatim_sentences(message.text):
                 identified = self._classify(sentence)
                 if not identified:
                     continue

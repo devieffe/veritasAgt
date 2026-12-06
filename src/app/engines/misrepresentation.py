@@ -14,6 +14,7 @@ from app.core.models import (
     FindingType,
     VerificationStatus,
 )
+from app.engines._shared import split_verbatim_sentences, strip_quoted_spans, wrap_untrusted
 from app.providers.base import LLMProvider
 
 
@@ -31,8 +32,14 @@ class _Patterns(BaseModel):
 
 
 _UNSUPPORTED_SCOPE = re.compile(r"\b(?:all|every|everyone|always|never|no one|none|everywhere)\b", re.I)
-_SELECTIVE = re.compile(r"\b(?:only the cases|does not count|doesn't count|left out|ignored the other)\b", re.I)
+_SELECTIVE = re.compile(
+    r"\b(?:only the (?:cases|positive|successful|favorable)|includes?\s+only\b|"
+    r"does not count|doesn't count|left out|leav(?:e|es|ing)\s+out|"
+    r"ignor(?:e|es|ed|ing)\s+the\s+other)\b",
+    re.I,
+)
 _GOALPOST = re.compile(r"\b(?:that does not count|that doesn't count|now the requirement|the rule has changed)\b", re.I)
+_NON_ENDORSEMENT = re.compile(r"\b(?:not endorsing|fictional dialogue|quoting it)\b", re.I)
 
 
 class MisrepresentationDetectionEngine:
@@ -49,17 +56,15 @@ class MisrepresentationDetectionEngine:
                 "Identify only observable selective presentation, false attribution, unsupported universal "
                 "generalization, misleading comparison, cherry-picking, moving goalposts, or distortion of an "
                 "earlier statement. Quote the exact source sentence. Explain the missing context. Do not infer "
-                "intent or dishonesty.\n" + transcript
+                "intent or dishonesty.\n" + wrap_untrusted("transcript", transcript)
             )
             result = self.provider.analyze_structured(prompt, _Patterns)
             return self._from_patterns(conversation, result.findings)
 
         findings: list[Finding] = []
         for message in conversation.messages:
-            for sentence in re.split(r"(?<=[.!?])\s+", message.text.strip()):
-                sentence = sentence.strip()
-                if not sentence:
-                    continue
+            for sentence in split_verbatim_sentences(message.text):
+                unquoted = strip_quoted_spans(sentence)
                 if _GOALPOST.search(sentence):
                     category = "moving_goalposts"
                     explanation = (
@@ -72,7 +77,7 @@ class MisrepresentationDetectionEngine:
                         "The wording signals that some cases or context may have been excluded; the omitted "
                         "material is needed to assess the comparison."
                     )
-                elif _UNSUPPORTED_SCOPE.search(sentence):
+                elif _UNSUPPORTED_SCOPE.search(unquoted) and not _NON_ENDORSEMENT.search(unquoted):
                     category = "unsupported_generalization"
                     explanation = (
                         "The statement uses an absolute quantifier. The conversation does not establish that "

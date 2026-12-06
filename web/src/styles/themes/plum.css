@@ -1,0 +1,110 @@
+/* Theme 4: Veritas Plum — Current palette & typography preserved (no tweak in light mode) + dark mode */
+
+[data-theme="plum"] {
+	color-scheme: light;
+	--ui-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--ui-font-display: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--ui-font-mono: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+	--ui-bg: #ffffff;
+	--ui-surface: #f5f5f7;
+	--ui-surface-hover: #ededf1;
+	--ui-card: #ffffff;
+	--ui-card-hover: #fafafa;
+	--ui-track: #f5f5f7;
+
+	--ui-ink: #802da2;
+	--ui-accent: #d100a8;
+	--ui-accent-ink: #9c007e;
+	--ui-accent-fg: #ffffff;
+	--ui-action: #802da2;
+	--ui-action-fg: #ffffff;
+	--ui-selected-bar: #802da2;
+
+	--ui-control: #f5f5f5;
+	--ui-control-hover: #e5e5e5;
+	--ui-control-active: #e5e5e5;
+	--ui-control-ink: #262626;
+	--ui-control-muted: #525252;
+	--ui-control-active-ink: #171717;
+	--ui-btn-muted: #e5e5e5;
+	--ui-btn-muted-hover: #dcdcdc;
+	--ui-btn-muted-ink: #171717;
+
+	--ui-divider: #f5f5f5;
+	--ui-ring: #e5e5e5;
+	--ui-mark-bg: rgba(209, 0, 168, 0.12);
+	--ui-mark-ink: #802da2;
+	--ui-backdrop: rgba(61, 22, 77, 0.22);
+	--ui-header-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+	--ui-card-shadow: none;
+	--ui-card-hover-shadow: 0 8px 18px -12px rgba(128, 45, 162, 0.18);
+
+	--ui-danger: #dc2626;
+	--ui-danger-bg: #fef2f2;
+	--ui-danger-ink: #991b1b;
+	--ui-danger-fg: #ffffff;
+	--ui-warning-bg: #fffbeb;
+	--ui-warning-ink: #78350f;
+
+	--ui-selection-ink: #5c1c77;
+	--ui-selection-bg: rgba(209, 0, 168, 0.14);
+	--ui-scrollbar: rgba(128, 45, 162, 0.25);
+	--ui-scrollbar-hover: rgba(128, 45, 162, 0.4);
+	--ui-noise-opacity: 0;
+}
+
+[data-theme="plum"]:not([data-mode="dark"]) .veritas-nav-item[aria-current="page"] {
+	color: var(--ui-ink);
+}
+
+/* Dark mode companion for Veritas Plum */
+[data-theme="plum"][data-mode="dark"] {
+	color-scheme: dark;
+	--ui-bg: #110c15;
+	--ui-surface: #1b1422;
+	--ui-surface-hover: #241b2d;
+	--ui-card: #261d30;
+	--ui-card-hover: #2f243b;
+	--ui-track: #261d30;
+
+	--ui-ink: #e2b9f5;
+	--ui-accent: #f04ec8;
+	--ui-accent-ink: #f792df;
+	--ui-accent-fg: #1d0718;
+	--ui-action: #c97cf0;
+	--ui-action-fg: #110c15;
+	--ui-selected-bar: #f04ec8;
+
+	--ui-control: #271e32;
+	--ui-control-hover: #342843;
+	--ui-control-active: #433256;
+	--ui-control-ink: #ead7f7;
+	--ui-control-muted: #b091c7;
+	--ui-control-active-ink: #fdf7ff;
+	--ui-btn-muted: #342843;
+	--ui-btn-muted-hover: #433256;
+	--ui-btn-muted-ink: #f3e8ff;
+
+	--ui-divider: rgba(226, 185, 245, 0.10);
+	--ui-ring: rgba(240, 78, 200, 0.22);
+	--ui-mark-bg: rgba(240, 78, 200, 0.22);
+	--ui-mark-ink: #fae8ff;
+	--ui-backdrop: rgba(8, 5, 11, 0.58);
+	--ui-header-shadow: 0 2px 14px rgba(0, 0, 0, 0.52), inset 0 -1px 0 rgba(226, 185, 245, 0.08);
+	--ui-card-shadow: inset 0 0 0 1px rgba(226, 185, 245, 0.06);
+	--ui-card-hover-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.60), inset 0 0 0 1px rgba(240, 78, 200, 0.22);
+
+	--ui-danger: #f87171;
+	--ui-danger-bg: rgba(248, 113, 113, 0.16);
+	--ui-danger-ink: #fca5a5;
+	--ui-danger-fg: #2b0909;
+	--ui-warning-bg: rgba(251, 191, 36, 0.16);
+	--ui-warning-ink: #fde68a;
+
+	--ui-selection-ink: #ffffff;
+	--ui-selection-bg: rgba(240, 78, 200, 0.30);
+	--ui-scrollbar: rgba(226, 185, 245, 0.24);
+	--ui-scrollbar-hover: rgba(240, 78, 200, 0.48);
+	--ui-noise-opacity: 0.018;
+}
